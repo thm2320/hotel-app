@@ -1,11 +1,22 @@
 {
   "name": "hotel-app",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "version": "0.0.0",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "packageManager": "npm@11.13.0",
+  "engines": { "node": ">=22 <23" },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:setup": "npm run db:setup -w api"
   },
-  "author": "mingtsang",
-  "license": "ISC"
+  "devDependencies": {
+    "turbo": "^2.11.0",
+    "typescript": "5.9.3"
+  }
 }

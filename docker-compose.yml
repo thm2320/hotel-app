@@ -1,0 +1,12 @@
+name: hotel-app
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: hotel
+      POSTGRES_PASSWORD: hotel
+      POSTGRES_DB: hotel
+    volumes:
+      - db-data:/var/lib/postgresql/data
+volumes:
+  db-data:
