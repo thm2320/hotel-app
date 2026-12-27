@@ -1,8 +1,11 @@
 import { resolve } from 'node:path';
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { MikroOrmModule } from '@mikro-orm/nestjs';
+import { PostgreSqlDriver } from '@mikro-orm/postgresql';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { createOrmConfig } from './database/orm-config';
 
 @Module({
   imports: [
@@ -10,6 +13,12 @@ import { AppService } from './app.service';
       isGlobal: true,
       cache: true,
       envFilePath: resolve(__dirname, '../../../.env'),
+    }),
+    MikroOrmModule.forRootAsync({
+      inject: [ConfigService],
+      driver: PostgreSqlDriver,
+      useFactory: (config: ConfigService) =>
+        createOrmConfig(config.getOrThrow<string>('DATABASE_URL')),
     }),
   ],
   controllers: [AppController],
