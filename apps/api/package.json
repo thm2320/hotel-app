@@ -22,7 +22,8 @@
     "typecheck": "tsc --noEmit --incremental false",
     "migrate:create": "mikro-orm migration:create",
     "migrate:up": "mikro-orm migration:up",
-    "migrate:down": "mikro-orm migration:down"
+    "migrate:down": "mikro-orm migration:down",
+    "db:setup": "mikro-orm migration:up"
   },
   "dependencies": {
     "@mikro-orm/core": "7.2.16",
