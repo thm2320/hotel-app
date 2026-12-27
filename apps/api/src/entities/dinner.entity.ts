@@ -1,5 +1,5 @@
 import { PrimaryKeyProp } from '@mikro-orm/core';
-import { Entity, Index, ManyToOne, PrimaryKey } from '@mikro-orm/decorators/legacy';
+import { Entity, ManyToOne, PrimaryKey } from '@mikro-orm/decorators/legacy';
 import { Booking } from './booking.entity';
 
 @Entity()

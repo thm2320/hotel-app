@@ -1,11 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import { type Opt } from '@mikro-orm/core';
-import { Entity, Enum, ManyToOne, PrimaryKey, Property } from '@mikro-orm/decorators/legacy';
+import { Check, Entity, Enum, ManyToOne, PrimaryKey, Property } from '@mikro-orm/decorators/legacy';
 import { Room } from './room.entity';
 
 export enum BookingStatus { Active = 'active', Cancelled = 'cancelled' }
 
 @Entity()
+// No double booking: two active bookings for one room may not overlap.
+@Check({
+  name: 'booking_no_overlap',
+  expression: `exclude using gist (room_id with =, daterange(check_in, check_out, '[)') with &&) where (status = 'active')`,
+})
 export class Booking {
   @PrimaryKey({ type: 'uuid' }) 
   id: string & Opt = randomUUID();
