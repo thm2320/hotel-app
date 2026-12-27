@@ -13,7 +13,8 @@
     "typecheck": "turbo run typecheck",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
-    "db:setup": "npm run db:setup -w api"
+    "db:setup": "npm run db:setup -w api",
+    "db:seed": "npm run db:seed -w api"
   },
   "devDependencies": {
     "turbo": "^2.11.0",
