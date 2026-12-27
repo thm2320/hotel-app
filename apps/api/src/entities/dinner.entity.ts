@@ -4,10 +4,10 @@ import { Booking } from './booking.entity';
 
 @Entity()
 export class Dinner {
-  @ManyToOne(() => Booking, { primary: true, deleteRule: 'cascade' }) 
+  @ManyToOne(() => Booking, { primary: true, deleteRule: 'cascade' })
   booking!: Booking;
 
-  @PrimaryKey({ type: 'date' }) 
+  @PrimaryKey({ type: 'date' })
   date!: string;
 
   [PrimaryKeyProp]?: ['booking', 'date'];

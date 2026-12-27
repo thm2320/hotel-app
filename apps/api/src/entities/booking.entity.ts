@@ -1,9 +1,19 @@
 import { randomUUID } from 'node:crypto';
 import { type Opt } from '@mikro-orm/core';
-import { Check, Entity, Enum, ManyToOne, PrimaryKey, Property } from '@mikro-orm/decorators/legacy';
+import {
+  Check,
+  Entity,
+  Enum,
+  ManyToOne,
+  PrimaryKey,
+  Property,
+} from '@mikro-orm/decorators/legacy';
 import { Room } from './room.entity';
 
-export enum BookingStatus { Active = 'active', Cancelled = 'cancelled' }
+export enum BookingStatus {
+  Active = 'active',
+  Cancelled = 'cancelled',
+}
 
 @Entity()
 // No double booking: two active bookings for one room may not overlap.
@@ -12,33 +22,33 @@ export enum BookingStatus { Active = 'active', Cancelled = 'cancelled' }
   expression: `exclude using gist (room_id with =, daterange(check_in, check_out, '[)') with &&) where (status = 'active')`,
 })
 export class Booking {
-  @PrimaryKey({ type: 'uuid' }) 
+  @PrimaryKey({ type: 'uuid' })
   id: string & Opt = randomUUID();
 
-  @ManyToOne(() => Room) 
+  @ManyToOne(() => Room)
   room!: Room;
 
-  @Property({ type: 'date' }) 
+  @Property({ type: 'date' })
   checkIn!: string;
 
-  @Property({ type: 'date' }) 
+  @Property({ type: 'date' })
   checkOut!: string;
 
-  @Property({ type: 'smallint' }) 
+  @Property({ type: 'smallint' })
   guests!: number;
 
-  @Property({ type: 'string', length: 200 }) 
+  @Property({ type: 'string', length: 200 })
   guestName!: string;
 
-  @Property({ type: 'string', length: 200 }) 
+  @Property({ type: 'string', length: 200 })
   guestEmail!: string;
 
-  @Property({ type: 'string', length: 16, unique: true }) 
+  @Property({ type: 'string', length: 16, unique: true })
   confirmationCode!: string;
 
   @Enum({ items: () => BookingStatus, default: BookingStatus.Active })
   status: BookingStatus & Opt = BookingStatus.Active;
-  
+
   @Property({ type: 'datetime', defaultRaw: 'now()' })
   createdAt: Date & Opt = new Date();
 }

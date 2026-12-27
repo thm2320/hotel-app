@@ -4,12 +4,12 @@ import { Entity, PrimaryKey, Property } from '@mikro-orm/decorators/legacy';
 
 @Entity()
 export class Room {
-  @PrimaryKey({ type: 'uuid' }) 
+  @PrimaryKey({ type: 'uuid' })
   id: string & Opt = randomUUID();
 
-  @Property({ type: 'string', length: 100 }) 
+  @Property({ type: 'string', length: 100 })
   name!: string;
 
-  @Property({ type: 'smallint' }) 
+  @Property({ type: 'smallint' })
   capacity!: number;
 }
