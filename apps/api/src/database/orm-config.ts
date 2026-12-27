@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { defineConfig, type Options } from '@mikro-orm/postgresql';
 import { Migrator } from '@mikro-orm/migrations';
-import { Booking, Dinner, Room } from 'src/entities';
+import { Booking, Dinner, Room } from '../entities';
 
 const migrationsDir = resolve(__dirname, '..', 'migrations');
 

@@ -12,7 +12,7 @@ import { createOrmConfig } from './database/orm-config';
     ConfigModule.forRoot({
       isGlobal: true,
       cache: true,
-      envFilePath: resolve(__dirname, '../../../.env'),
+      envFilePath: resolve(__dirname, '../.env'),
     }),
     MikroOrmModule.forRootAsync({
       inject: [ConfigService],
