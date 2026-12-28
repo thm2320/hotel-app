@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { differenceInCalendarDays, parseISO } from 'date-fns';
 import { Booking } from '../entities';
 import { BookingResponse } from './dto/booking-response.dto';
@@ -12,6 +12,12 @@ export class BookingController {
   @Post()
   async create(@Body() dto: CreateBookingDto): Promise<BookingResponse> {
     const booking = await this.bookingService.createBooking(dto);
+    return this.formatBookingResponse(booking);
+  }
+
+  @Get(':code')
+  async findByCode(@Param('code') code: string): Promise<BookingResponse> {
+    const booking = await this.bookingService.findBookingByCode(code);
     return this.formatBookingResponse(booking);
   }
 
