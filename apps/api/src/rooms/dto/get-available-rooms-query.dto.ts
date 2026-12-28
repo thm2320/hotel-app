@@ -1,4 +1,9 @@
-import { IsDateString, ValidateBy } from 'class-validator';
+import { IsISO8601, Matches, ValidateBy } from 'class-validator';
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+const isIsoDate = (value: unknown): value is string =>
+  typeof value === 'string' && ISO_DATE.test(value);
 
 export class GetAvailableRoomsQuery {
   @ValidateBy(
@@ -6,36 +11,36 @@ export class GetAvailableRoomsQuery {
       name: 'isNotInPast',
       validator: {
         validate: (value: unknown): boolean =>
-          typeof value !== 'string' ||
+          !isIsoDate(value) ||
           value >= new Date().toISOString().slice(0, 10),
       },
     },
     { message: '"from" must not be before today' },
   )
-  @IsDateString(
-    {},
-    { message: '"from" must be a valid date in format YYYY-MM-DD' },
+  @IsISO8601(
+    { strict: true },
+    { message: '"from" must be a real calendar date' },
   )
+  @Matches(ISO_DATE, { message: '"from" must be a date in format YYYY-MM-DD' })
   from!: string;
 
   @ValidateBy(
     {
-      name: 'isNotBefore',
+      name: 'isAfterFrom',
       constraints: ['from'],
       validator: {
         validate: (value: unknown, args): boolean => {
           const from = (args?.object as GetAvailableRoomsQuery).from;
-          return typeof value !== 'string' || typeof from !== 'string'
-            ? true
-            : value >= from;
+          return !isIsoDate(value) || !isIsoDate(from) || value > from;
         },
       },
     },
-    { message: '"to" must not be earlier than "from"' },
+    { message: '"to" must be after "from"' },
   )
-  @IsDateString(
-    {},
-    { message: '"to" must be a valid date in format YYYY-MM-DD' },
+  @IsISO8601(
+    { strict: true },
+    { message: '"to" must be a real calendar date' },
   )
+  @Matches(ISO_DATE, { message: '"to" must be a date in format YYYY-MM-DD' })
   to!: string;
 }
