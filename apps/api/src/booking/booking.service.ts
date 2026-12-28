@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomInt } from 'node:crypto';
 import {
   BadRequestException,
   ConflictException,
@@ -9,6 +9,9 @@ import { LockMode } from '@mikro-orm/core';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Booking, BookingStatus, Room } from '../entities';
 import { CreateBookingDto } from './dto/create-booking.dto';
+
+// Crockford base32: no I, L, O, U
+const CROCKFORD_BASE32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
 @Injectable()
 export class BookingService {
@@ -53,6 +56,10 @@ export class BookingService {
   }
 
   private generateConfirmationCode(): string {
-    return randomUUID().replace(/-/g, '').slice(0, 10).toUpperCase();
+    let code = '';
+    for (let i = 0; i < 10; i++) {
+      code += CROCKFORD_BASE32[randomInt(32)];
+    }
+    return code;
   }
 }
