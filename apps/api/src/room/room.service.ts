@@ -5,7 +5,7 @@ import { RoomResponse } from './dto/room-response.dto';
 import { GetAvailableRoomsQuery } from './dto/get-available-rooms-query.dto';
 
 @Injectable()
-export class RoomsService {
+export class RoomService {
   constructor(private readonly em: EntityManager) {}
 
   async findAvailable(query: GetAvailableRoomsQuery): Promise<RoomResponse[]> {
