@@ -9,15 +9,11 @@ export class RoomsService {
   constructor(private readonly em: EntityManager) {}
 
   async findAvailable(query: GetAvailableRoomsQuery): Promise<RoomResponse[]> {
-    const booked = await this.em.find(
-      Booking,
-      {
-        status: BookingStatus.Active,
-        checkIn: { $lt: query.to },
-        checkOut: { $gt: query.from },
-      },
-      { populate: ['room.id'] },
-    );
+    const booked = await this.em.find(Booking, {
+      status: BookingStatus.Active,
+      checkIn: { $lt: query.to },
+      checkOut: { $gt: query.from },
+    });
     const bookedIds = [...new Set(booked.map((b) => b.room.id))];
     const rooms = await this.em.find(
       Room,
