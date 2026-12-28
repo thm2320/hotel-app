@@ -9,12 +9,13 @@ Solve timezone problem
 Avoid wrong calculation when searching room during midnight London summer vs UTC time
 */
 export function getTodayDate(): string {
-  const today = new Date();
-  const formattedDate = new Intl.DateTimeFormat('en-GB', {
+  const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: getTimeZone(),
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  }).format(today);
-  return formattedDate.replaceAll('/', '-');
+  }).formatToParts(new Date());
+  const get = (type: Intl.DateTimeFormatPartTypes): string =>
+    parts.find((part) => part.type === type)?.value ?? '';
+  return `${get('year')}-${get('month')}-${get('day')}`;
 }
