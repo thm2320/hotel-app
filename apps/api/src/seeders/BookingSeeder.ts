@@ -1,6 +1,6 @@
 import type { EntityManager } from '@mikro-orm/core';
 import { Seeder } from '@mikro-orm/seeder';
-import { Booking, BookingStatus, Dinner, Room } from '../entities';
+import { Booking, BookingStatus, Room } from '../entities';
 import { ROOM_NAMES } from './RoomSeeder';
 
 const DAY_MS = 86_400_000;

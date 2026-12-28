@@ -11,8 +11,7 @@ export class GetAvailableRoomsQuery {
       name: 'isNotInPast',
       validator: {
         validate: (value: unknown): boolean =>
-          !isIsoDate(value) ||
-          value >= new Date().toISOString().slice(0, 10),
+          !isIsoDate(value) || value >= new Date().toISOString().slice(0, 10),
       },
     },
     { message: '"from" must not be before today' },
@@ -37,10 +36,7 @@ export class GetAvailableRoomsQuery {
     },
     { message: '"to" must be after "from"' },
   )
-  @IsISO8601(
-    { strict: true },
-    { message: '"to" must be a real calendar date' },
-  )
+  @IsISO8601({ strict: true }, { message: '"to" must be a real calendar date' })
   @Matches(ISO_DATE, { message: '"to" must be a date in format YYYY-MM-DD' })
   to!: string;
 }
