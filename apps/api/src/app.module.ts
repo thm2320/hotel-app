@@ -6,6 +6,7 @@ import { PostgreSqlDriver } from '@mikro-orm/postgresql';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { createOrmConfig } from './database/orm-config';
+import { RoomsModule } from './rooms/rooms.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { createOrmConfig } from './database/orm-config';
       useFactory: (config: ConfigService) =>
         createOrmConfig(config.getOrThrow<string>('DATABASE_URL')),
     }),
+    RoomsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
