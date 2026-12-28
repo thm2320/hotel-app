@@ -5,12 +5,12 @@ import { RoomsService } from './rooms.service';
 
 @Controller('rooms')
 export class RoomsController {
-  constructor(private readonly rooms: RoomsService) {}
+  constructor(private readonly roomsService: RoomsService) {}
 
   @Get('available')
   findAvailable(
     @Query() query: GetAvailableRoomsQuery,
   ): Promise<RoomResponse[]> {
-    return this.rooms.findAvailable(query);
+    return this.roomsService.findAvailable(query);
   }
 }
