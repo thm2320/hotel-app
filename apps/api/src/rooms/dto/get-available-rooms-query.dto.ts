@@ -1,4 +1,5 @@
 import { IsISO8601, Matches, ValidateBy } from 'class-validator';
+import { getTimeZone, getTodayDate } from '../../utils/hotel-date';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -11,10 +12,13 @@ export class GetAvailableRoomsQuery {
       name: 'isNotInPast',
       validator: {
         validate: (value: unknown): boolean =>
-          !isIsoDate(value) || value >= new Date().toISOString().slice(0, 10),
+          !isIsoDate(value) || value >= getTodayDate(),
       },
     },
-    { message: '"from" must not be before today' },
+    {
+      message: () =>
+        `"from" must not be before today (${getTodayDate()}, ${getTimeZone()})`,
+    },
   )
   @IsISO8601(
     { strict: true },
