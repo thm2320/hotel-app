@@ -55,6 +55,19 @@ export class BookingService {
     });
   }
 
+  async findBookingByCode(code: string): Promise<Booking> {
+    const confirmationCode = code.trim().toUpperCase();
+    const booking = await this.em.findOne(
+      Booking,
+      { confirmationCode },
+      { populate: ['room'] },
+    );
+    if (!booking) {
+      throw new NotFoundException('Booking not found');
+    }
+    return booking;
+  }
+
   private generateConfirmationCode(): string {
     let code = '';
     for (let i = 0; i < 10; i++) {
