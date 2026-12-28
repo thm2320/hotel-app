@@ -9,7 +9,7 @@
 
 ```sh
 nvm use
-cp .env.example .env
+cp apps/api/.env.example apps/api/.env
 npm install
 npm run db:up
 npm run db:setup
@@ -17,27 +17,32 @@ npm run db:seed
 npm run dev
 ```
 
-The API runs on http://localhost:3000.
+The API runs on http://localhost:3000/api.
 
 `db:setup` applies migrations;  
-`db:seed` adds 3 rooms (re-runable)
+`db:seed` adds 3 rooms and a few sample bookings (re-runable)
 
-## Resetting the data
+## Configuration (`apps/api/.env`)
 
-`docker compose down -v` wipes the database volume. Afterwards run `npm run db:up`, `npm run db:setup` and `npm run db:seed` again.
+| Variable | Default | Meaning |
+|---|---|---|
+| `DATABASE_URL` | (required) | Postgres connection string |
+| `API_PORT` | `3000` | Port the API listens on |
+| `HOTEL_TIMEZONE` | `Europe/London` | Time zone that decides "today"; an invalid zone stops the API at start-up |
 
-## Design decisions
+## API
 
-To be completed.
+All routes are under `/api`.
 
 ## Assumptions
 
-To be completed.
+- Only 1 Hotel in London
+- System in London, timezone is using London timezone by default
+- A booking can start today. There is no limit on how far ahead a stay can start, and no maximum stay length.
+- Booking cannot overlap. But checkout date can be checkin date of another booking.
 
 ## Unfinished / next steps
 
 To be completed.
 
-## AI use
 
-To be completed.
