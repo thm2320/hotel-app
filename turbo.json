@@ -19,6 +19,9 @@
       "cache": false
     },
     "lint": {},
+    "lint:fix": {
+      "cache": false
+    },
     "typecheck": {}
   }
 }
