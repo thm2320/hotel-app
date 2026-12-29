@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+} from '@nestjs/common';
 import { differenceInCalendarDays, parseISO } from 'date-fns';
 import { Booking } from '../entities';
 import { BookingResponse } from './dto/booking-response.dto';
@@ -21,10 +29,18 @@ export class BookingController {
     return this.formatBookingResponse(booking);
   }
 
+  @Post(':code/cancel')
+  @HttpCode(HttpStatus.OK) // Nest's default for POST is 201
+  async cancel(@Param('code') code: string): Promise<BookingResponse> {
+    const booking = await this.bookingService.cancelBookingByCode(code);
+    return this.formatBookingResponse(booking);
+  }
+
   private formatBookingResponse(booking: Booking): BookingResponse {
     const {
       confirmationCode,
       status,
+      cancelledAt,
       room,
       checkIn,
       checkOut,
@@ -36,6 +52,7 @@ export class BookingController {
     return {
       confirmationCode,
       status,
+      cancelledAt,
       room: { id: room.id, name: room.name },
       from: checkIn,
       to: checkOut,

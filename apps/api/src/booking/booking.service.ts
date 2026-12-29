@@ -8,6 +8,7 @@ import {
 import { LockMode } from '@mikro-orm/core';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Booking, BookingStatus, Room } from '../entities';
+import { getTodayDate } from '../utils/hotel-date';
 import { CreateBookingDto } from './dto/create-booking.dto';
 
 // Crockford base32: no I, L, O, U
@@ -56,7 +57,7 @@ export class BookingService {
   }
 
   async findBookingByCode(code: string): Promise<Booking> {
-    const confirmationCode = code.trim().toUpperCase();
+    const confirmationCode = this.normalizeCode(code);
     const booking = await this.em.findOne(
       Booking,
       { confirmationCode },
@@ -66,6 +67,25 @@ export class BookingService {
       throw new NotFoundException('Booking not found');
     }
     return booking;
+  }
+
+  async cancelBookingByCode(code: string): Promise<Booking> {
+    const booking = await this.findBookingByCode(code);
+    if (booking.status !== BookingStatus.Cancelled) {
+      if (booking.checkIn <= getTodayDate()) {
+        throw new ConflictException(
+          `Booking can only be cancelled before the check-in date (${booking.checkIn})`,
+        );
+      }
+      booking.status = BookingStatus.Cancelled;
+      booking.cancelledAt = new Date();
+      await this.em.flush();
+    }
+    return booking;
+  }
+
+  private normalizeCode(code: string): string {
+    return code.trim().toUpperCase();
   }
 
   private generateConfirmationCode(): string {

@@ -40,6 +40,7 @@ All routes are under `/api`.
 - System in London, timezone is using London timezone by default
 - A booking can start today. There is no limit on how far ahead a stay can start, and no maximum stay length.
 - Booking cannot overlap. But checkout date can be checkin date of another booking.
+- User can only cancel the booking before the check-in date
 
 ## Unfinished / next steps
 
