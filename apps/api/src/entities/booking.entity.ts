@@ -49,6 +49,9 @@ export class Booking {
   @Enum({ items: () => BookingStatus, default: BookingStatus.Active })
   status: BookingStatus & Opt = BookingStatus.Active;
 
+  @Property({ type: 'datetime', nullable: true })
+  cancelledAt: (Date & Opt) | null = null;
+
   @Property({ type: 'datetime', defaultRaw: 'now()' })
   createdAt: Date & Opt = new Date();
 }
