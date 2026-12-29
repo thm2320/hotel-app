@@ -1,6 +1,9 @@
 import { tz } from '@date-fns/tz';
 import { format } from 'date-fns';
 
+// Date as YYYY-MM-DD (format only, not a check that it is a real date)
+export const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
 export const DEFAULT_HOTEL_TIMEZONE = 'Europe/London';
 
 export function getTimeZone(): string {
@@ -13,4 +16,8 @@ Avoid wrong calculation when searching room during midnight London summer vs UTC
 */
 export function getTodayDate(): string {
   return format(new Date(), 'yyyy-MM-dd', { in: tz(getTimeZone()) });
+}
+
+export function getHotelTime(): string {
+  return format(new Date(), 'HH:mm', { in: tz(getTimeZone()) });
 }

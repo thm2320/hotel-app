@@ -10,4 +10,5 @@ export interface BookingResponse {
   guestName: string;
   guestEmail: string;
   createdAt: Date;
+  dinners: string[];
 }
