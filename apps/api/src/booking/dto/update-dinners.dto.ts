@@ -19,7 +19,7 @@ function isValidDinnerDatesMap(
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
+  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 export class UpdateDinnersDto {
   @ValidateBy(
@@ -35,6 +35,8 @@ export class UpdateDinnersDto {
         `dinnerDates: ${isValidDinnerDatesMap(args?.value as Record<string, unknown>)}`,
     },
   )
-  @IsObject()
+  @IsObject({
+    message: 'dinnerDates must be an object like { "2027-01-05": true }',
+  })
   dinnerDates!: DinnerDates;
 }
