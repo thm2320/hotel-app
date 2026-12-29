@@ -1,6 +1,7 @@
 export interface BookingResponse {
   confirmationCode: string;
   status: string;
+  cancelledAt: Date | null;
   room: { id: string; name: string };
   from: string;
   to: string;
