@@ -6,13 +6,18 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { LockMode } from '@mikro-orm/core';
+import { format, parseISO, subDays } from 'date-fns';
 import { EntityManager } from '@mikro-orm/postgresql';
-import { Booking, BookingStatus, Room } from '../entities';
-import { getTodayDate } from '../utils/hotel-date';
+import { Booking, BookingStatus, Dinner, Room } from '../entities';
+import { getHotelTime, getTimeZone, getTodayDate } from '../utils/hotel-date';
 import { CreateBookingDto } from './dto/create-booking.dto';
+import { UpdateDinnersDto } from './dto/update-dinners.dto';
 
 // Crockford base32: no I, L, O, U
 const CROCKFORD_BASE32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+
+// Hotel time: dinner for a night can be changed until this time on that day
+const DINNER_CUTOFF = '14:00';
 
 @Injectable()
 export class BookingService {
@@ -61,7 +66,7 @@ export class BookingService {
     const booking = await this.em.findOne(
       Booking,
       { confirmationCode },
-      { populate: ['room'] },
+      { populate: ['room', 'dinners'] },
     );
     if (!booking) {
       throw new NotFoundException('Booking not found');
@@ -79,9 +84,92 @@ export class BookingService {
       }
       booking.status = BookingStatus.Cancelled;
       booking.cancelledAt = new Date();
+      booking.dinners.removeAll();
       await this.em.flush();
     }
     return booking;
+  }
+
+  async updateDinnersByCode(
+    code: string,
+    dinnerDates: UpdateDinnersDto['dinnerDates'],
+  ): Promise<Booking> {
+    const booking = await this.findBookingByCode(code);
+    if (booking.status === BookingStatus.Cancelled) {
+      throw new ConflictException(
+        'Dinners cannot be changed on a cancelled booking',
+      );
+    }
+
+    // dates must be within the booking days (check-out day is excluded)
+    const problem = this.getDinnerDatesProblem(dinnerDates, booking);
+    if (problem) {
+      throw new BadRequestException(problem);
+    }
+
+    // If some dates are before cutoff time
+    const today = getTodayDate();
+    const nowTime = getHotelTime();
+    if (
+      Object.keys(dinnerDates).some((date) =>
+        this.isDinnerBeforeCutoff(date, today, nowTime),
+      )
+    ) {
+      throw new ConflictException(
+        `Dinner before cutoff cannot be updated. (cutoff ${DINNER_CUTOFF} on the day, ${getTimeZone()})`,
+      );
+    }
+
+    const toAddDinners: string[] = [];
+    const toRemoveDinners: string[] = [];
+    Object.entries(dinnerDates).forEach(([date, isHavingDinner]) => {
+      if (isHavingDinner) {
+        toAddDinners.push(date);
+      } else {
+        toRemoveDinners.push(date);
+      }
+    });
+    for (const dinnerDate of toAddDinners) {
+      await this.em.upsert(Dinner, {
+        date: dinnerDate,
+        booking,
+      });
+    }
+    if (toRemoveDinners.length) {
+      await this.em.nativeDelete(Dinner, {
+        booking,
+        date: { $in: toRemoveDinners },
+      });
+    }
+
+    // reload the collection
+    await this.em.populate(booking, ['dinners'], { refresh: true });
+    return booking;
+  }
+
+  // Returns a message for the first date outside the stay, or null if all are fine
+  private getDinnerDatesProblem(
+    dinnerDates: UpdateDinnersDto['dinnerDates'],
+    booking: { checkIn: string; checkOut: string },
+  ): string | null {
+    const lastDinnerNight = format(
+      subDays(parseISO(booking.checkOut), 1),
+      'yyyy-MM-dd',
+    );
+    for (const d of Object.keys(dinnerDates)) {
+      if (d < booking.checkIn || d >= booking.checkOut) {
+        return `Only dinners between from ${booking.checkIn} (check-in day) to ${lastDinnerNight} (the day before check-out) can be updated`;
+      }
+    }
+    return null;
+  }
+
+  private isDinnerBeforeCutoff(
+    date: string,
+    today: string,
+    nowTime: string,
+  ): boolean {
+    return date < today || (date === today && nowTime >= DINNER_CUTOFF);
   }
 
   private normalizeCode(code: string): string {

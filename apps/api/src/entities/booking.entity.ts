@@ -1,13 +1,15 @@
 import { randomUUID } from 'node:crypto';
-import { type Opt } from '@mikro-orm/core';
+import { Collection, type Opt } from '@mikro-orm/core';
 import {
   Check,
   Entity,
   Enum,
   ManyToOne,
+  OneToMany,
   PrimaryKey,
   Property,
 } from '@mikro-orm/decorators/legacy';
+import { Dinner } from './dinner.entity';
 import { Room } from './room.entity';
 
 export enum BookingStatus {
@@ -54,4 +56,7 @@ export class Booking {
 
   @Property({ type: 'datetime', defaultRaw: 'now()' })
   createdAt: Date & Opt = new Date();
+
+  @OneToMany(() => Dinner, (dinner) => dinner.booking, { orphanRemoval: true })
+  dinners = new Collection<Dinner>(this);
 }
