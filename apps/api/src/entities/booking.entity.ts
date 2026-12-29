@@ -57,6 +57,6 @@ export class Booking {
   @Property({ type: 'datetime', defaultRaw: 'now()' })
   createdAt: Date & Opt = new Date();
 
-  @OneToMany(() => Dinner, (dinner) => dinner.booking)
+  @OneToMany(() => Dinner, (dinner) => dinner.booking, { orphanRemoval: true })
   dinners = new Collection<Dinner>(this);
 }

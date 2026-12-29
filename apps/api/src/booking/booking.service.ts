@@ -84,6 +84,7 @@ export class BookingService {
       }
       booking.status = BookingStatus.Cancelled;
       booking.cancelledAt = new Date();
+      booking.dinners.removeAll();
       await this.em.flush();
     }
     return booking;
