@@ -100,7 +100,7 @@ export default function BookingForm({
                 </Alert.Content>
               </Alert.Root>
             )}
-            <Field.Root invalid={!!fieldErrors.guests}>
+            <Field.Root>
               <Field.Label>Guests</Field.Label>
               <NativeSelect.Root>
                 <NativeSelect.Field
@@ -115,7 +115,6 @@ export default function BookingForm({
                 </NativeSelect.Field>
                 <NativeSelect.Indicator />
               </NativeSelect.Root>
-              <Field.ErrorText>{fieldErrors.guests}</Field.ErrorText>
             </Field.Root>
             <Field.Root invalid={!!fieldErrors.guestName}>
               <Field.Label>Full name</Field.Label>
