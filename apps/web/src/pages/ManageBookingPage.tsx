@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import {
   Alert,
   Badge,
@@ -11,50 +11,16 @@ import {
 } from '@chakra-ui/react';
 import { Link as RouterLink, useParams } from 'react-router';
 import { ApiError, getBooking } from '../api/booking.ts';
-import type { Booking } from '../api/types/index.ts';
 import BookingDetails from '../components/BookingDetails.tsx';
+import { useFetch } from '../hooks/useFetch.ts';
 import { formatDate } from '../utils/date.ts';
 
 export default function ManageBookingPage() {
   const { code = '' } = useParams();
 
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [booking, setBooking] = useState<Booking | null>(null);
-  const [notFound, setNotFound] = useState<boolean>(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
-
-  useEffect(() => {
-    let ignore = false;
-    const fetchData = async () => {
-      setErrorMessage(undefined);
-      setNotFound(false);
-      setBooking(null);
-      setIsLoading(true);
-
-      try {
-        const response = await getBooking(code);
-        if (!ignore) {
-          setBooking(response);
-          setIsLoading(false);
-        }
-      } catch (err) {
-        if (!ignore) {
-          if (err instanceof ApiError && err.status === 404) {
-            setNotFound(true);
-          } else {
-            setErrorMessage(
-              err instanceof Error ? err.message : 'Something went wrong',
-            );
-          }
-          setIsLoading(false);
-        }
-      }
-    };
-    fetchData();
-    return () => {
-      ignore = true;
-    };
-  }, [code]);
+  const fetchBooking = useCallback(() => getBooking(code), [code]);
+  const { data: booking, error, isLoading } = useFetch(fetchBooking);
+  const notFound = error instanceof ApiError && error.status === 404;
 
   if (isLoading) {
     return (
@@ -80,12 +46,12 @@ export default function ManageBookingPage() {
     );
   }
 
-  if (errorMessage || !booking) {
+  if (error || !booking) {
     return (
       <Alert.Root status="error">
         <Alert.Indicator />
         <Alert.Content>
-          <Alert.Title>{errorMessage ?? 'Something went wrong'}</Alert.Title>
+          <Alert.Title>{error?.message ?? 'Something went wrong'}</Alert.Title>
         </Alert.Content>
       </Alert.Root>
     );
