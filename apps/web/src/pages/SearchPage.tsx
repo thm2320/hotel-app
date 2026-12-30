@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Alert, Heading } from '@chakra-ui/react';
-import { useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { getAvailableRooms } from '../api/booking.ts';
 import type { Booking, Room } from '../api/types/index.ts';
-import BookingConfirmation from '../components/BookingConfirmation.tsx';
 import BookingForm from '../components/BookingForm.tsx';
 import RoomResults from '../components/RoomResults.tsx';
 import SearchForm from '../components/SearchForm.tsx';
 
 export default function SearchPage() {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const from = searchParams.get('from') ?? '';
   const to = searchParams.get('to') ?? '';
@@ -20,7 +20,6 @@ export default function SearchPage() {
   const [refresh, setRefresh] = useState(0); // a counter varible to trigger fetching if the booking failed due to conflict
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
   const [bookingWarning, setBookingWarning] = useState('');
-  const [booking, setBooking] = useState<Booking | null>(null);
 
   useEffect(() => {
     let ignore = false;
@@ -51,26 +50,18 @@ export default function SearchPage() {
     };
   }, [from, to, refresh]);
 
+  function handleBooked(booking: Booking) {
+    navigate(`/bookings/${booking.confirmationCode}/confirmation`, {
+      state: { booking },
+    });
+  }
+
   function handleConflict() {
     setBookingWarning(
       `Sorry, ${selectedRoom?.name} was just booked for these dates. Please pick another room.`,
     );
     setSelectedRoom(null);
     setRefresh((count) => count + 1);
-  }
-
-  if (booking) {
-    return (
-      <BookingConfirmation
-        booking={booking}
-        onReset={() => {
-          setBooking(null);
-          setSelectedRoom(null);
-          setBookingWarning('');
-          setSearchParams({});
-        }}
-      />
-    );
   }
 
   return (
@@ -91,7 +82,7 @@ export default function SearchPage() {
           room={selectedRoom}
           from={from}
           to={to}
-          onBooked={setBooking}
+          onBooked={handleBooked}
           onConflict={handleConflict}
           onBack={() => setSelectedRoom(null)}
         />

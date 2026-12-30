@@ -7,25 +7,24 @@ import {
   Stack,
   Text,
 } from '@chakra-ui/react';
-import { Link as RouterLink } from 'react-router';
+import { Link as RouterLink, Navigate, useLocation, useParams } from 'react-router';
 import type { Booking } from '../api/types/index.ts';
 import { formatDate } from '../utils/date.ts';
 
-type BookingConfirmationProps = {
-  booking: Booking;
-  onReset: () => void;
-};
+export default function BookingConfirmationPage() {
+  const { code: codeParam } = useParams();
+  const booking = useLocation().state?.booking as Booking | undefined;
 
-export default function BookingConfirmation({
-  booking,
-  onReset,
-}: BookingConfirmationProps) {
+  // after a refresh the booking passed through navigation is gone
+  if (!booking) {
+    return <Navigate to={`/bookings/${codeParam}`} replace />;
+  }
+
   const code = booking.confirmationCode;
   const details = [
     ['Room', booking.room.name],
     ['Check-in', formatDate(booking.from)],
     ['Check-out', formatDate(booking.to)],
-    ['Nights', String(booking.nights)],
     ['Guests', String(booking.guests)],
     ['Name', booking.guestName],
     ['Email', booking.guestEmail],
@@ -60,7 +59,6 @@ export default function BookingConfirmation({
         </Clipboard.Root>
         <Text color="fg.muted">
           Keep this code: you need it to view, change or cancel your booking.
-          No email is sent.
         </Text>
       </Stack>
 
@@ -77,8 +75,8 @@ export default function BookingConfirmation({
         <Button asChild>
           <RouterLink to={`/bookings/${code}`}>Manage booking</RouterLink>
         </Button>
-        <Button variant="ghost" onClick={onReset}>
-          Make another booking
+        <Button variant="ghost" asChild>
+          <RouterLink to="/">Make another booking</RouterLink>
         </Button>
       </Stack>
     </Stack>
