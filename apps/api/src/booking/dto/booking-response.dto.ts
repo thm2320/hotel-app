@@ -1,8 +1,11 @@
+import { ReviewResponse } from './review-response.dto';
+
 export interface BookingResponse {
   confirmationCode: string;
   status: string;
   cancelledAt: Date | null;
   canCancel: boolean;
+  canReview: boolean;
   room: { id: string; name: string };
   from: string;
   to: string;
@@ -12,4 +15,5 @@ export interface BookingResponse {
   guestEmail: string;
   createdAt: Date;
   dinners: string[];
+  review: ReviewResponse | null;
 }

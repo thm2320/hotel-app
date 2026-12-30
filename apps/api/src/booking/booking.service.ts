@@ -8,9 +8,10 @@ import {
 import { LockMode } from '@mikro-orm/core';
 import { format, parseISO, subDays } from 'date-fns';
 import { EntityManager } from '@mikro-orm/postgresql';
-import { Booking, BookingStatus, Dinner, Room } from '../entities';
+import { Booking, BookingStatus, Dinner, Review, Room } from '../entities';
 import { getHotelTime, getTimeZone, getTodayDate } from '../utils/hotel-date';
 import { CreateBookingDto } from './dto/create-booking.dto';
+import { CreateReviewDto } from './dto/create-review.dto';
 import { UpdateDinnersDto } from './dto/update-dinners.dto';
 
 // Crockford base32: no I, L, O, U
@@ -66,7 +67,7 @@ export class BookingService {
     const booking = await this.em.findOne(
       Booking,
       { confirmationCode },
-      { populate: ['room', 'dinners'] },
+      { populate: ['room', 'dinners', 'review'] },
     );
     if (!booking) {
       throw new NotFoundException('Booking not found');
@@ -80,6 +81,40 @@ export class BookingService {
       booking.status === BookingStatus.Active &&
       booking.checkIn > getTodayDate()
     );
+  }
+
+  // an active, not yet reviewed booking can be reviewed from its check-out day (hotel time)
+  canReview(booking: Booking): boolean {
+    return (
+      booking.status === BookingStatus.Active &&
+      booking.checkOut <= getTodayDate() &&
+      !booking.review
+    );
+  }
+
+  async createReviewByCode(
+    code: string,
+    dto: CreateReviewDto,
+  ): Promise<Review> {
+    const booking = await this.findBookingByCode(code);
+    if (booking.status === BookingStatus.Cancelled) {
+      throw new ConflictException('A cancelled booking cannot be reviewed');
+    }
+    if (booking.checkOut > getTodayDate()) {
+      throw new ConflictException(
+        `Reviews open on the check-out date (${booking.checkOut})`,
+      );
+    }
+    if (booking.review) {
+      throw new ConflictException('This booking has already been reviewed');
+    }
+    const review = this.em.create(Review, {
+      booking,
+      rating: dto.rating,
+      comment: dto.comment || null,
+    });
+    await this.em.flush();
+    return review;
   }
 
   async cancelBookingByCode(code: string): Promise<Booking> {
