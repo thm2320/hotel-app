@@ -2,7 +2,7 @@ import { resolve } from 'node:path';
 import { defineConfig, type Options } from '@mikro-orm/postgresql';
 import { Migrator } from '@mikro-orm/migrations';
 import { SeedManager } from '@mikro-orm/seeder';
-import { Booking, Dinner, Room } from '../entities';
+import { Booking, Dinner, Review, Room } from '../entities';
 
 const migrationsDir = resolve(__dirname, '..', 'migrations');
 const seedersDir = resolve(__dirname, '..', 'seeders');
@@ -10,7 +10,7 @@ const seedersDir = resolve(__dirname, '..', 'seeders');
 export function createOrmConfig(clientUrl: string): Options {
   return defineConfig({
     clientUrl,
-    entities: [Room, Booking, Dinner],
+    entities: [Room, Booking, Dinner, Review],
     extensions: [Migrator, SeedManager],
     migrations: {
       snapshot: false,
