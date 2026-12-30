@@ -1,5 +1,6 @@
 import {
   Alert,
+  Button,
   Card,
   EmptyState,
   SimpleGrid,
@@ -13,6 +14,7 @@ type RoomResultsProps = {
   loading: boolean;
   rooms?: Room[];
   error?: string;
+  onSelect: (room: Room) => void;
 };
 
 export default function RoomResults({
@@ -20,6 +22,7 @@ export default function RoomResults({
   loading,
   rooms,
   error,
+  onSelect,
 }: RoomResultsProps) {
   if (!searched) {
     return <Text color="fg.muted">Choose your dates to see available rooms.</Text>;
@@ -63,6 +66,9 @@ export default function RoomResults({
             <Card.Title>{room.name}</Card.Title>
             <Card.Description>Room for {room.capacity}</Card.Description>
           </Card.Body>
+          <Card.Footer>
+            <Button onClick={() => onSelect(room)}>Book this room</Button>
+          </Card.Footer>
         </Card.Root>
       ))}
     </SimpleGrid>

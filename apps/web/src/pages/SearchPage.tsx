@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Heading } from '@chakra-ui/react';
+import { Alert, Heading, Text } from '@chakra-ui/react';
 import { useSearchParams } from 'react-router';
 import { getAvailableRooms } from '../api/booking.ts';
-import type { Room } from '../api/types/index.ts';
+import type { Booking, Room } from '../api/types/index.ts';
+import BookingForm from '../components/BookingForm.tsx';
 import RoomResults from '../components/RoomResults.tsx';
 import SearchForm from '../components/SearchForm.tsx';
 
@@ -14,6 +15,11 @@ export default function SearchPage() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string>();
   const [rooms, setRooms] = useState<Room[]>([]);
+
+  const [refresh, setRefresh] = useState(0); // a counter varible to trigger fetching if the booking failed due to conflict
+  const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
+  const [bookingWarning, setBookingWarning] = useState('');
+  const [booking, setBooking] = useState<Booking | null>(null);
 
   useEffect(() => {
     let ignore = false;
@@ -42,7 +48,23 @@ export default function SearchPage() {
     return () => {
       ignore = true;
     };
-  }, [from, to]);
+  }, [from, to, refresh]);
+
+  function handleConflict() {
+    setBookingWarning(
+      `Sorry, ${selectedRoom?.name} was just booked for these dates. Please pick another room.`,
+    );
+    setSelectedRoom(null);
+    setRefresh((count) => count + 1);
+  }
+
+  if (booking) {
+    return (
+      <Text>
+        Booking confirmed. Your booking code: {booking.confirmationCode}
+      </Text>
+    );
+  }
 
   return (
     <>
@@ -52,15 +74,39 @@ export default function SearchPage() {
         initialFrom={from}
         initialTo={to}
         onSearch={(nextFrom, nextTo) => {
+          setSelectedRoom(null);
+          setBookingWarning('');
           setSearchParams({ from: nextFrom, to: nextTo });
         }}
       />
-      <RoomResults
-        searched={Boolean(from && to)}
-        loading={isLoading}
-        rooms={rooms}
-        error={errorMessage}
-      />
+      {selectedRoom ? (
+        <BookingForm
+          room={selectedRoom}
+          from={from}
+          to={to}
+          onBooked={setBooking}
+          onConflict={handleConflict}
+          onBack={() => setSelectedRoom(null)}
+        />
+      ) : (
+        <>
+          {bookingWarning && (
+            <Alert.Root status="warning" mb="4">
+              <Alert.Indicator />
+              <Alert.Content>
+                <Alert.Title>{bookingWarning}</Alert.Title>
+              </Alert.Content>
+            </Alert.Root>
+          )}
+          <RoomResults
+            searched={Boolean(from && to)}
+            loading={isLoading}
+            rooms={rooms}
+            error={errorMessage}
+            onSelect={setSelectedRoom}
+          />
+        </>
+      )}
     </>
   );
 }

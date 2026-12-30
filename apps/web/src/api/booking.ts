@@ -1,6 +1,15 @@
 import type { Booking, CreateBookingInput, Room } from './types/index.ts';
 
-export const MAX_GUESTS = 2;
+export class ApiError extends Error {
+  status: number;
+  messages: string[];
+
+  constructor(status: number, messages: string[]) {
+    super(messages.join(', '));
+    this.status = status;
+    this.messages = messages;
+  }
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const headers = init?.body ? { 'Content-Type': 'application/json' } : undefined;
@@ -9,11 +18,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
   if (!response.ok) {
     const message = body?.message;
-    throw new Error(
-      Array.isArray(message)
-        ? message.join(', ')
-        : (message ?? `Request failed (${response.status})`),
-    );
+    const messages = Array.isArray(message)
+      ? message
+      : typeof message === 'string'
+        ? [message]
+        : [`Request failed (${response.status})`];
+    throw new ApiError(response.status, messages);
   }
 
   return body as T;
