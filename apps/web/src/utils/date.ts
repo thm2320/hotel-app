@@ -58,5 +58,8 @@ export function getHotelTime(): string {
 
 export function isDinnerLocked(dinnerDate: string): boolean {
   const today = getHotelToday();
-  return dinnerDate < today || (dinnerDate === today && getHotelTime() >= DINNER_CUTOFF);
+  return (
+    dinnerDate < today ||
+    (dinnerDate === today && getHotelTime() >= DINNER_CUTOFF)
+  );
 }

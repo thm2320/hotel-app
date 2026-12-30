@@ -22,7 +22,11 @@ export default function FindBookingForm() {
 
   return (
     <chakra.form noValidate onSubmit={handleSubmit} maxW="md">
-      <Stack direction={{ base: 'column', sm: 'row' }} gap="3" alignItems="start">
+      <Stack
+        direction={{ base: 'column', sm: 'row' }}
+        gap="3"
+        alignItems="start"
+      >
         <Field.Root invalid={!!codeError}>
           <Input
             aria-label="Booking code"

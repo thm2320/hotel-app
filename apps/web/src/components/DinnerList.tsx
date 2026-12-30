@@ -170,11 +170,7 @@ export default function DinnerList({ booking, onChange }: DinnerListProps) {
         {shownDinnerDates.map((date) => {
           const isLocked = isDinnerLocked(date);
           const isToday = date === today;
-          const palette = isToday
-            ? isLocked
-              ? 'orange'
-              : 'blue'
-            : undefined;
+          const palette = isToday ? (isLocked ? 'orange' : 'blue') : undefined;
           const badgeLabel =
             date < today
               ? 'Past'
