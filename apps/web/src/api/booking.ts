@@ -46,3 +46,9 @@ export function createBooking(input: CreateBookingInput): Promise<Booking> {
 export function getBooking(code: string): Promise<Booking> {
   return request<Booking>(`/bookings/${encodeURIComponent(code)}`);
 }
+
+export function cancelBooking(code: string): Promise<Booking> {
+  return request<Booking>(`/bookings/${encodeURIComponent(code)}/cancel`, {
+    method: 'POST',
+  });
+}

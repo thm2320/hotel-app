@@ -8,6 +8,7 @@ export type Booking = {
   confirmationCode: string;
   status: 'active' | 'cancelled';
   cancelledAt: string | null;
+  canCancel: boolean;
   room: { id: string; name: string };
   from: string;
   to: string;

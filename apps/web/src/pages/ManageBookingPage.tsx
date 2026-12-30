@@ -12,6 +12,7 @@ import {
 import { Link as RouterLink, useParams } from 'react-router';
 import { ApiError, getBooking } from '../api/booking.ts';
 import BookingDetails from '../components/BookingDetails.tsx';
+import CancelBookingDialog from '../components/CancelBookingDialog.tsx';
 import FindBookingForm from '../components/FindBookingForm.tsx';
 import { useFetch } from '../hooks/useFetch.ts';
 import { formatDate } from '../utils/date.ts';
@@ -20,7 +21,12 @@ export default function ManageBookingPage() {
   const { code = '' } = useParams();
 
   const fetchBooking = useCallback(() => getBooking(code), [code]);
-  const { data: booking, error, isLoading } = useFetch(fetchBooking);
+  const {
+    data: booking,
+    setData: setBooking,
+    error,
+    isLoading,
+  } = useFetch(fetchBooking);
   const notFound = error instanceof ApiError && error.status === 404;
 
   if (isLoading) {
@@ -80,6 +86,21 @@ export default function ManageBookingPage() {
       )}
 
       <BookingDetails booking={booking} />
+
+      {booking.status === 'active' && (
+        <Stack gap="2" alignItems="flex-start">
+          {booking.canCancel ? (
+            <CancelBookingDialog
+              code={booking.confirmationCode}
+              onChange={setBooking}
+            />
+          ) : (
+            <Text color="fg.muted">
+              Cancellation closes on the check-in day ({booking.from})
+            </Text>
+          )}
+        </Stack>
+      )}
     </Stack>
   );
 }
