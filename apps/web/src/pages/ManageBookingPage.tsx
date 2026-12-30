@@ -1,11 +1,119 @@
-import { Heading } from '@chakra-ui/react';
-import { useParams } from 'react-router';
+import { useCallback } from 'react';
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  Heading,
+  HStack,
+  Skeleton,
+  Stack,
+  Text,
+} from '@chakra-ui/react';
+import { Link as RouterLink, useParams } from 'react-router';
+import { ApiError, getBooking } from '../api/booking.ts';
+import BookingDetails from '../components/BookingDetails.tsx';
+import CancelBookingDialog from '../components/CancelBookingDialog.tsx';
+import DinnerList from '../components/DinnerList.tsx';
+import FindBookingForm from '../components/FindBookingForm.tsx';
+import { useFetch } from '../hooks/useFetch.ts';
+import { formatDate } from '../utils/date.ts';
 
 export default function ManageBookingPage() {
-  const { code } = useParams();
+  const { code = '' } = useParams();
+
+  const fetchBooking = useCallback(() => getBooking(code), [code]);
+  const {
+    data: booking,
+    setData: setBooking,
+    error,
+    isLoading,
+  } = useFetch(fetchBooking);
+  const notFound = error instanceof ApiError && error.status === 404;
+
+  if (isLoading) {
+    return (
+      <Stack gap="4">
+        <Skeleton height="10" width="xs" />
+        <Skeleton height="40" />
+      </Stack>
+    );
+  }
+
+  if (notFound) {
+    return (
+      <Stack gap="4" alignItems="flex-start">
+        <Heading>Booking not found</Heading>
+        <Text color="fg.muted">
+          Check the code and try again. We could not find a booking with code{' '}
+          {code}.
+        </Text>
+        <FindBookingForm />
+        <Button variant="ghost" asChild>
+          <RouterLink to="/">Back to search</RouterLink>
+        </Button>
+      </Stack>
+    );
+  }
+
+  if (error || !booking) {
+    return (
+      <Alert.Root status="error">
+        <Alert.Indicator />
+        <Alert.Content>
+          <Alert.Title>{error?.message ?? 'Something went wrong'}</Alert.Title>
+        </Alert.Content>
+      </Alert.Root>
+    );
+  }
+
   return (
-    <>
-      <Heading>Booking {code}</Heading>
-    </>
+    <Stack gap="6">
+      <HStack gap="3">
+        <Heading>Booking {booking.confirmationCode}</Heading>
+        <Badge colorPalette={booking.status === 'active' ? 'green' : 'gray'}>
+          {booking.status === 'active' ? 'Active' : 'Cancelled'}
+        </Badge>
+      </HStack>
+
+      {booking.status === 'cancelled' && booking.cancelledAt && (
+        <Alert.Root status="info">
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Title>
+              Cancelled on {formatDate(booking.cancelledAt)}
+            </Alert.Title>
+          </Alert.Content>
+        </Alert.Root>
+      )}
+
+      <Card.Root>
+        <Card.Header>
+          <Card.Title>Booking details</Card.Title>
+        </Card.Header>
+        <Card.Body>
+          <BookingDetails booking={booking} />
+        </Card.Body>
+      </Card.Root>
+
+      {booking.status === 'active' && (
+        <Card.Root>
+          <Card.Body>
+            <DinnerList booking={booking} onChange={setBooking} />
+          </Card.Body>
+        </Card.Root>
+      )}
+
+      {booking.canCancel && (
+        <Card.Root>
+          <Card.Body>
+            <CancelBookingDialog
+              code={booking.confirmationCode}
+              onChange={setBooking}
+            />
+          </Card.Body>
+        </Card.Root>
+      )}
+    </Stack>
   );
 }

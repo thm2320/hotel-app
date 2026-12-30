@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Alert, Heading } from '@chakra-ui/react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { getAvailableRooms } from '../api/booking.ts';
 import type { Booking, Room } from '../api/types/index.ts';
 import BookingForm from '../components/BookingForm.tsx';
+import FindBookingForm from '../components/FindBookingForm.tsx';
+import { useFetch } from '../hooks/useFetch.ts';
 import RoomResults from '../components/RoomResults.tsx';
 import SearchForm from '../components/SearchForm.tsx';
 
@@ -13,42 +15,16 @@ export default function SearchPage() {
   const from = searchParams.get('from') ?? '';
   const to = searchParams.get('to') ?? '';
 
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [errorMessage, setErrorMessage] = useState<string>();
-  const [rooms, setRooms] = useState<Room[]>([]);
+  const fetchRooms = useCallback(() => getAvailableRooms(from, to), [from, to]);
+  const {
+    data: rooms = [],
+    error,
+    isLoading,
+    refetch,
+  } = useFetch(fetchRooms, Boolean(from && to));
 
-  const [refresh, setRefresh] = useState(0); // a counter varible to trigger fetching if the booking failed due to conflict
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
   const [bookingWarning, setBookingWarning] = useState('');
-
-  useEffect(() => {
-    let ignore = false;
-    if (from && to) {
-      const fetchData = async () => {
-        setErrorMessage(undefined);
-        setIsLoading(true);
-
-        try {
-          const response = await getAvailableRooms(from, to);
-          if (!ignore) {
-            setRooms(response);
-            setIsLoading(false);
-          }
-        } catch (err) {
-          if (!ignore) {
-            setErrorMessage(
-              err instanceof Error ? err.message : 'Something went wrong',
-            );
-            setIsLoading(false);
-          }
-        }
-      };
-      fetchData();
-    }
-    return () => {
-      ignore = true;
-    };
-  }, [from, to, refresh]);
 
   function handleBooked(booking: Booking) {
     navigate(`/bookings/${booking.confirmationCode}/confirmation`, {
@@ -61,7 +37,7 @@ export default function SearchPage() {
       `Sorry, ${selectedRoom?.name} was just booked for these dates. Please pick another room.`,
     );
     setSelectedRoom(null);
-    setRefresh((count) => count + 1);
+    refetch();
   }
 
   return (
@@ -100,9 +76,13 @@ export default function SearchPage() {
             searched={Boolean(from && to)}
             loading={isLoading}
             rooms={rooms}
-            error={errorMessage}
+            error={error?.message}
             onSelect={setSelectedRoom}
           />
+          <Heading size="md" mt="10" mb="4">
+            Already booked?
+          </Heading>
+          <FindBookingForm />
         </>
       )}
     </>

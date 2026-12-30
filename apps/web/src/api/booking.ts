@@ -42,3 +42,23 @@ export function createBooking(input: CreateBookingInput): Promise<Booking> {
     body: JSON.stringify(input),
   });
 }
+
+export function getBooking(code: string): Promise<Booking> {
+  return request<Booking>(`/bookings/${encodeURIComponent(code)}`);
+}
+
+export function cancelBooking(code: string): Promise<Booking> {
+  return request<Booking>(`/bookings/${encodeURIComponent(code)}/cancel`, {
+    method: 'POST',
+  });
+}
+
+export function updateDinners(
+  code: string,
+  dinnerDates: Record<string, boolean>,
+): Promise<Booking> {
+  return request<Booking>(`/bookings/${encodeURIComponent(code)}/dinners`, {
+    method: 'PATCH',
+    body: JSON.stringify({ dinnerDates }),
+  });
+}
