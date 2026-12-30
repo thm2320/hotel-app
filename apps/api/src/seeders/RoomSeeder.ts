@@ -2,7 +2,7 @@ import type { EntityManager } from '@mikro-orm/core';
 import { Seeder } from '@mikro-orm/seeder';
 import { Room } from '../entities';
 
-export const ROOM_NAMES = ['001', '002', '003'] as const;
+export const ROOM_NAMES = ['001', '002', '003', '004'] as const;
 const ROOM_CAPACITY = 2;
 
 export class RoomSeeder extends Seeder {
