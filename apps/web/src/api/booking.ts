@@ -1,4 +1,10 @@
-import type { Booking, CreateBookingInput, Room } from './types/index.ts';
+import type {
+  Booking,
+  CreateBookingInput,
+  CreateReviewInput,
+  Review,
+  Room,
+} from './types/index.ts';
 
 export class ApiError extends Error {
   status: number;
@@ -60,5 +66,15 @@ export function updateDinners(
   return request<Booking>(`/bookings/${encodeURIComponent(code)}/dinners`, {
     method: 'PATCH',
     body: JSON.stringify({ dinnerDates }),
+  });
+}
+
+export function createReview(
+  code: string,
+  input: CreateReviewInput,
+): Promise<Review> {
+  return request<Review>(`/bookings/${encodeURIComponent(code)}/review`, {
+    method: 'POST',
+    body: JSON.stringify(input),
   });
 }

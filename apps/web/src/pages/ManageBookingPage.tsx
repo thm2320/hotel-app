@@ -16,6 +16,8 @@ import BookingDetails from '../components/BookingDetails.tsx';
 import CancelBookingDialog from '../components/CancelBookingDialog.tsx';
 import DinnerList from '../components/DinnerList.tsx';
 import FindBookingForm from '../components/FindBookingForm.tsx';
+import ReviewForm from '../components/ReviewForm.tsx';
+import ReviewSummary from '../components/ReviewSummary.tsx';
 import { useFetch } from '../hooks/useFetch.ts';
 import { formatDate } from '../utils/date.ts';
 
@@ -95,6 +97,26 @@ export default function ManageBookingPage() {
           <BookingDetails booking={booking} />
         </Card.Body>
       </Card.Root>
+
+      {(booking.review || booking.canReview || booking.status === 'active') && (
+        <Card.Root>
+          <Card.Body>
+            <Heading size="md" mb="3">
+              Your review
+            </Heading>
+            {booking.review ? (
+              <ReviewSummary review={booking.review} />
+            ) : booking.canReview ? (
+              <ReviewForm booking={booking} onChange={setBooking} />
+            ) : (
+              <Text color="fg.muted">
+                You can leave a review from your check-out date (
+                {formatDate(booking.to)})
+              </Text>
+            )}
+          </Card.Body>
+        </Card.Root>
+      )}
 
       {booking.status === 'active' && (
         <Card.Root>
