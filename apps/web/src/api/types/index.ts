@@ -16,7 +16,7 @@ export type Booking = {
   guestName: string;
   guestEmail: string;
   createdAt: string;
-  dinners: unknown[];
+  dinners: string[];
 };
 
 export type CreateBookingInput = {

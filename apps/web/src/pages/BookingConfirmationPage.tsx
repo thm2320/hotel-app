@@ -2,7 +2,6 @@ import {
   Alert,
   Button,
   Clipboard,
-  DataList,
   Heading,
   Stack,
   Text,
@@ -14,7 +13,7 @@ import {
   useParams,
 } from 'react-router';
 import type { Booking } from '../api/types/index.ts';
-import { formatDate } from '../utils/date.ts';
+import BookingDetails from '../components/BookingDetails.tsx';
 
 export default function BookingConfirmationPage() {
   const { code: codeParam } = useParams();
@@ -26,15 +25,6 @@ export default function BookingConfirmationPage() {
   }
 
   const code = booking.confirmationCode;
-  const details = [
-    ['Room', booking.room.name],
-    ['Check-in', formatDate(booking.from)],
-    ['Check-out', formatDate(booking.to)],
-    ['Guests', String(booking.guests)],
-    ['Name', booking.guestName],
-    ['Email', booking.guestEmail],
-  ];
-
   return (
     <Stack gap="6">
       <Alert.Root status="success">
@@ -67,14 +57,7 @@ export default function BookingConfirmationPage() {
         </Text>
       </Stack>
 
-      <DataList.Root>
-        {details.map(([label, value]) => (
-          <DataList.Item key={label}>
-            <DataList.ItemLabel>{label}</DataList.ItemLabel>
-            <DataList.ItemValue>{value}</DataList.ItemValue>
-          </DataList.Item>
-        ))}
-      </DataList.Root>
+      <BookingDetails booking={booking} />
 
       <Stack direction={{ base: 'column', sm: 'row' }} gap="3">
         <Button asChild>
