@@ -1,0 +1,44 @@
+import type { Booking, CreateBookingInput, Room } from './types/index.ts';
+
+export class ApiError extends Error {
+  status: number;
+  messages: string[];
+
+  constructor(status: number, messages: string[]) {
+    super(messages.join(', '));
+    this.status = status;
+    this.messages = messages;
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const headers = init?.body
+    ? { 'Content-Type': 'application/json' }
+    : undefined;
+  const response = await fetch(`/api${path}`, { ...init, headers });
+  const body = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const message = body?.message;
+    const messages = Array.isArray(message)
+      ? message
+      : typeof message === 'string'
+        ? [message]
+        : [`Request failed (${response.status})`];
+    throw new ApiError(response.status, messages);
+  }
+
+  return body as T;
+}
+
+export function getAvailableRooms(from: string, to: string): Promise<Room[]> {
+  const params = new URLSearchParams({ from, to });
+  return request<Room[]>(`/rooms/available?${params}`);
+}
+
+export function createBooking(input: CreateBookingInput): Promise<Booking> {
+  return request<Booking>('/bookings', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}

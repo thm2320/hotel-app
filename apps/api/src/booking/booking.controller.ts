@@ -75,7 +75,10 @@ export class BookingController {
       guestName,
       guestEmail,
       createdAt,
-      dinners: booking.dinners.getItems().map((d) => d.date).sort(),
+      dinners: booking.dinners
+        .getItems()
+        .map((d) => d.date)
+        .sort(),
     };
   }
 }
