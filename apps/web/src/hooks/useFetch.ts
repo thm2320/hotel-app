@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { ApiError } from '../api/booking.ts';
 
 export function useFetch<T>(fetcher: () => Promise<T>, enabled = true) {
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -24,7 +25,9 @@ export function useFetch<T>(fetcher: () => Promise<T>, enabled = true) {
         } catch (err) {
           if (!ignore) {
             setError(
-              err instanceof Error ? err : new Error('Something went wrong'),
+              err instanceof ApiError
+                ? err
+                : new Error('Something went wrong, please try again'),
             );
             setIsLoading(false);
           }
