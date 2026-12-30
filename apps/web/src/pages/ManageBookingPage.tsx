@@ -12,6 +12,7 @@ import {
 import { Link as RouterLink, useParams } from 'react-router';
 import { ApiError, getBooking } from '../api/booking.ts';
 import BookingDetails from '../components/BookingDetails.tsx';
+import FindBookingForm from '../components/FindBookingForm.tsx';
 import { useFetch } from '../hooks/useFetch.ts';
 import { formatDate } from '../utils/date.ts';
 
@@ -39,6 +40,7 @@ export default function ManageBookingPage() {
           Check the code and try again. We could not find a booking with code{' '}
           {code}.
         </Text>
+        <FindBookingForm />
         <Button variant="ghost" asChild>
           <RouterLink to="/">Back to search</RouterLink>
         </Button>

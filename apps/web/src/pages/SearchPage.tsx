@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { getAvailableRooms } from '../api/booking.ts';
 import type { Booking, Room } from '../api/types/index.ts';
 import BookingForm from '../components/BookingForm.tsx';
+import FindBookingForm from '../components/FindBookingForm.tsx';
 import { useFetch } from '../hooks/useFetch.ts';
 import RoomResults from '../components/RoomResults.tsx';
 import SearchForm from '../components/SearchForm.tsx';
@@ -78,6 +79,10 @@ export default function SearchPage() {
             error={error?.message}
             onSelect={setSelectedRoom}
           />
+          <Heading size="md" mt="10" mb="4">
+            Already booked?
+          </Heading>
+          <FindBookingForm />
         </>
       )}
     </>
