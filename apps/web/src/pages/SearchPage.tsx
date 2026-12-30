@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Alert, Heading, Text } from '@chakra-ui/react';
+import { Alert, Heading } from '@chakra-ui/react';
 import { useSearchParams } from 'react-router';
 import { getAvailableRooms } from '../api/booking.ts';
 import type { Booking, Room } from '../api/types/index.ts';
+import BookingConfirmation from '../components/BookingConfirmation.tsx';
 import BookingForm from '../components/BookingForm.tsx';
 import RoomResults from '../components/RoomResults.tsx';
 import SearchForm from '../components/SearchForm.tsx';
@@ -60,9 +61,15 @@ export default function SearchPage() {
 
   if (booking) {
     return (
-      <Text>
-        Booking confirmed. Your booking code: {booking.confirmationCode}
-      </Text>
+      <BookingConfirmation
+        booking={booking}
+        onReset={() => {
+          setBooking(null);
+          setSelectedRoom(null);
+          setBookingWarning('');
+          setSearchParams({});
+        }}
+      />
     );
   }
 
