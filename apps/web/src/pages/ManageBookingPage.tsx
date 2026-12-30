@@ -3,6 +3,7 @@ import {
   Alert,
   Badge,
   Button,
+  Card,
   Heading,
   HStack,
   Skeleton,
@@ -13,6 +14,7 @@ import { Link as RouterLink, useParams } from 'react-router';
 import { ApiError, getBooking } from '../api/booking.ts';
 import BookingDetails from '../components/BookingDetails.tsx';
 import CancelBookingDialog from '../components/CancelBookingDialog.tsx';
+import DinnerList from '../components/DinnerList.tsx';
 import FindBookingForm from '../components/FindBookingForm.tsx';
 import { useFetch } from '../hooks/useFetch.ts';
 import { formatDate } from '../utils/date.ts';
@@ -85,21 +87,32 @@ export default function ManageBookingPage() {
         </Alert.Root>
       )}
 
-      <BookingDetails booking={booking} />
+      <Card.Root>
+        <Card.Header>
+          <Card.Title>Booking details</Card.Title>
+        </Card.Header>
+        <Card.Body>
+          <BookingDetails booking={booking} />
+        </Card.Body>
+      </Card.Root>
 
       {booking.status === 'active' && (
-        <Stack gap="2" alignItems="flex-start">
-          {booking.canCancel ? (
+        <Card.Root>
+          <Card.Body>
+            <DinnerList booking={booking} onChange={setBooking} />
+          </Card.Body>
+        </Card.Root>
+      )}
+
+      {booking.canCancel && (
+        <Card.Root>
+          <Card.Body>
             <CancelBookingDialog
               code={booking.confirmationCode}
               onChange={setBooking}
             />
-          ) : (
-            <Text color="fg.muted">
-              Cancellation closes on the check-in day ({booking.from})
-            </Text>
-          )}
-        </Stack>
+          </Card.Body>
+        </Card.Root>
       )}
     </Stack>
   );

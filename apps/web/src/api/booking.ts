@@ -52,3 +52,13 @@ export function cancelBooking(code: string): Promise<Booking> {
     method: 'POST',
   });
 }
+
+export function updateDinners(
+  code: string,
+  dinnerDates: Record<string, boolean>,
+): Promise<Booking> {
+  return request<Booking>(`/bookings/${encodeURIComponent(code)}/dinners`, {
+    method: 'PATCH',
+    body: JSON.stringify({ dinnerDates }),
+  });
+}
