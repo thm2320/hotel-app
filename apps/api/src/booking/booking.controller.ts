@@ -9,9 +9,11 @@ import {
   Post,
 } from '@nestjs/common';
 import { differenceInCalendarDays, parseISO } from 'date-fns';
-import { Booking } from '../entities';
+import { Booking, Review } from '../entities';
 import { BookingResponse } from './dto/booking-response.dto';
 import { CreateBookingDto } from './dto/create-booking.dto';
+import { CreateReviewDto } from './dto/create-review.dto';
+import { ReviewResponse } from './dto/review-response.dto';
 import { UpdateDinnersDto } from './dto/update-dinners.dto';
 import { BookingService } from './booking.service';
 
@@ -50,6 +52,20 @@ export class BookingController {
     return this.formatBookingResponse(booking);
   }
 
+  @Post(':code/review')
+  async createReview(
+    @Param('code') code: string,
+    @Body() dto: CreateReviewDto,
+  ): Promise<ReviewResponse> {
+    const review = await this.bookingService.createReviewByCode(code, dto);
+    return this.formatReviewResponse(review);
+  }
+
+  private formatReviewResponse(review: Review): ReviewResponse {
+    const { rating, comment, createdAt } = review;
+    return { rating, comment, createdAt };
+  }
+
   private formatBookingResponse(booking: Booking): BookingResponse {
     const {
       confirmationCode,
@@ -68,6 +84,7 @@ export class BookingController {
       status,
       cancelledAt,
       canCancel: this.bookingService.canCancel(booking),
+      canReview: this.bookingService.canReview(booking),
       room: { id: room.id, name: room.name },
       from: checkIn,
       to: checkOut,
@@ -80,6 +97,7 @@ export class BookingController {
         .getItems()
         .map((d) => d.date)
         .sort(),
+      review: booking.review ? this.formatReviewResponse(booking.review) : null,
     };
   }
 }

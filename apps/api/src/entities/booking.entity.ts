@@ -6,10 +6,12 @@ import {
   Enum,
   ManyToOne,
   OneToMany,
+  OneToOne,
   PrimaryKey,
   Property,
 } from '@mikro-orm/decorators/legacy';
 import { Dinner } from './dinner.entity';
+import { Review } from './review.entity';
 import { Room } from './room.entity';
 
 export enum BookingStatus {
@@ -59,4 +61,7 @@ export class Booking {
 
   @OneToMany(() => Dinner, (dinner) => dinner.booking, { orphanRemoval: true })
   dinners = new Collection<Dinner>(this);
+
+  @OneToOne(() => Review, (review) => review.booking, { nullable: true })
+  review?: Review | null;
 }
