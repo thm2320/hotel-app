@@ -74,10 +74,18 @@ export class BookingService {
     return booking;
   }
 
+  // an active booking can be cancelled only before its check-in day (hotel time)
+  canCancel(booking: Booking): boolean {
+    return (
+      booking.status === BookingStatus.Active &&
+      booking.checkIn > getTodayDate()
+    );
+  }
+
   async cancelBookingByCode(code: string): Promise<Booking> {
     const booking = await this.findBookingByCode(code);
     if (booking.status !== BookingStatus.Cancelled) {
-      if (booking.checkIn <= getTodayDate()) {
+      if (!this.canCancel(booking)) {
         throw new ConflictException(
           `Booking can only be cancelled before the check-in date (${booking.checkIn})`,
         );

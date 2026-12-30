@@ -67,6 +67,7 @@ export class BookingController {
       confirmationCode,
       status,
       cancelledAt,
+      canCancel: this.bookingService.canCancel(booking),
       room: { id: room.id, name: room.name },
       from: checkIn,
       to: checkOut,
