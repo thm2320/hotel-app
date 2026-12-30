@@ -25,13 +25,13 @@ export default function RoomResults({
   onSelect,
 }: RoomResultsProps) {
   if (!searched) {
-    return <Text color="fg.muted">Choose your dates to see available rooms.</Text>;
+    return (
+      <Text color="fg.muted">Choose your dates to see available rooms.</Text>
+    );
   }
 
   if (loading) {
-    return (
-      <Skeleton height="32" />
-    );
+    return <Skeleton height="32" />;
   }
 
   if (error) {

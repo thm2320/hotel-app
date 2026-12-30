@@ -7,7 +7,12 @@ import {
   Stack,
   Text,
 } from '@chakra-ui/react';
-import { Link as RouterLink, Navigate, useLocation, useParams } from 'react-router';
+import {
+  Link as RouterLink,
+  Navigate,
+  useLocation,
+  useParams,
+} from 'react-router';
 import type { Booking } from '../api/types/index.ts';
 import { formatDate } from '../utils/date.ts';
 

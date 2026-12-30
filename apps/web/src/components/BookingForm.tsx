@@ -23,7 +23,7 @@ type BookingFormProps = {
   onBack: () => void;
 };
 
-const GUESTS_OPTIONS = [1,2]
+const GUESTS_OPTIONS = [1, 2];
 
 export default function BookingForm({
   room,

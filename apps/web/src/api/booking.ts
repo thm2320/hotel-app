@@ -12,7 +12,9 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const headers = init?.body ? { 'Content-Type': 'application/json' } : undefined;
+  const headers = init?.body
+    ? { 'Content-Type': 'application/json' }
+    : undefined;
   const response = await fetch(`/api${path}`, { ...init, headers });
   const body = await response.json().catch(() => null);
 
