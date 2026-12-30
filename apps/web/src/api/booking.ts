@@ -42,3 +42,7 @@ export function createBooking(input: CreateBookingInput): Promise<Booking> {
     body: JSON.stringify(input),
   });
 }
+
+export function getBooking(code: string): Promise<Booking> {
+  return request<Booking>(`/bookings/${encodeURIComponent(code)}`);
+}

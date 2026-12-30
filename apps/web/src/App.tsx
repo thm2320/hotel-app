@@ -25,11 +25,11 @@ export default function App() {
       <Container as="main" maxW="4xl" py="8">
         <Routes>
           <Route path="/" element={<SearchPage />} />
+          <Route path="/bookings/:code" element={<ManageBookingPage />} />
           <Route
             path="/bookings/:code/confirmation"
             element={<BookingConfirmationPage />}
           />
-          <Route path="/bookings/:code" element={<ManageBookingPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Container>
