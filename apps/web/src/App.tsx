@@ -8,10 +8,15 @@ const HOTEL_NAME = 'Hotel booking';
 
 export default function App() {
   return (
-    <>
-      <Box as="header" borderBottomWidth="1px" py="4">
+    <Box colorPalette="cyan" minH="100dvh">
+      <Box
+        as="header"
+        py="4"
+        bg="colorPalette.solid"
+        color="colorPalette.contrast"
+      >
         <Container maxW="4xl">
-          <Link asChild fontWeight="bold" fontSize="xl">
+          <Link asChild fontWeight="bold" fontSize="xl" color="inherit">
             <RouterLink to="/">{HOTEL_NAME}</RouterLink>
           </Link>
         </Container>
@@ -23,6 +28,6 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Container>
-    </>
+    </Box>
   );
 }
