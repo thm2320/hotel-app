@@ -1,6 +1,7 @@
 import { Box } from '@chakra-ui/react';
 import { Route, Routes } from 'react-router';
 import GuestLayout from './layouts/GuestLayout.tsx';
+import AdminLayout from './layouts/AdminLayout.tsx';
 import SearchPage from './pages/SearchPage.tsx';
 import ManageBookingPage from './pages/ManageBookingPage.tsx';
 import BookingConfirmationPage from './pages/BookingConfirmationPage.tsx';
@@ -22,7 +23,7 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
         <Route path="/admin/login" element={<AdminLoginPage />} />
-        <Route path="/admin">
+        <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminHomePage />} />
         </Route>
       </Routes>
