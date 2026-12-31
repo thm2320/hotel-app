@@ -5,6 +5,8 @@ import SearchPage from './pages/SearchPage.tsx';
 import ManageBookingPage from './pages/ManageBookingPage.tsx';
 import BookingConfirmationPage from './pages/BookingConfirmationPage.tsx';
 import NotFoundPage from './pages/NotFoundPage.tsx';
+import AdminLoginPage from './pages/AdminLoginPage.tsx';
+import AdminHomePage from './pages/AdminHomePage.tsx';
 
 export default function App() {
   return (
@@ -18,6 +20,10 @@ export default function App() {
             element={<BookingConfirmationPage />}
           />
           <Route path="*" element={<NotFoundPage />} />
+        </Route>
+        <Route path="/admin/login" element={<AdminLoginPage />} />
+        <Route path="/admin">
+          <Route index element={<AdminHomePage />} />
         </Route>
       </Routes>
     </Box>
