@@ -7,7 +7,7 @@ import ManageBookingPage from './pages/ManageBookingPage.tsx';
 import BookingConfirmationPage from './pages/BookingConfirmationPage.tsx';
 import NotFoundPage from './pages/NotFoundPage.tsx';
 import AdminLoginPage from './pages/AdminLoginPage.tsx';
-import AdminHomePage from './pages/AdminHomePage.tsx';
+import AdminBookingsPage from './pages/AdminBookingsPage.tsx';
 
 export default function App() {
   return (
@@ -24,7 +24,7 @@ export default function App() {
         </Route>
         <Route path="/admin/login" element={<AdminLoginPage />} />
         <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<AdminHomePage />} />
+          <Route index element={<AdminBookingsPage />} />
         </Route>
       </Routes>
     </Box>
