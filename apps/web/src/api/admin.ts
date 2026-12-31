@@ -1,5 +1,10 @@
 import { ApiError, request } from './request.ts';
-import type { AdminUser, LoginInput } from './types/index.ts';
+import type {
+  AdminBookingFilters,
+  AdminBookingList,
+  AdminUser,
+  LoginInput,
+} from './types/index.ts';
 
 export function login(input: LoginInput): Promise<AdminUser> {
   return request<AdminUser>('/admin/auth/login', {
@@ -27,4 +32,14 @@ export function getMe(): Promise<AdminUser> {
 
 export function logout(): Promise<void> {
   return request<void>('/admin/auth/logout', { method: 'POST' });
+}
+
+export function getAdminBookings(
+  { from, to, roomId, status }: AdminBookingFilters,
+  page: number,
+): Promise<AdminBookingList> {
+  const params = new URLSearchParams({ from, to, page: String(page) });
+  if (roomId) params.set('roomIds', roomId);
+  if (status !== 'all') params.set('status', status);
+  return adminRequest<AdminBookingList>(`/admin/bookings?${params}`);
 }

@@ -1,0 +1,68 @@
+import { useCallback } from 'react';
+import { useSearchParams } from 'react-router';
+import { Alert, Button, EmptyState, Heading, Skeleton } from '@chakra-ui/react';
+import { getAdminBookings } from '../api/admin.ts';
+import { useFetch } from '../hooks/useFetch.ts';
+import { getHotelToday } from '../utils/date.ts';
+import AdminBookingTable from '../components/AdminBookingTable.tsx';
+
+export default function AdminBookingsPage() {
+  const [searchParams] = useSearchParams();
+  const from = searchParams.get('from') || getHotelToday();
+  const to = searchParams.get('to') || from; // always send both dates
+  const roomId = searchParams.get('roomId') ?? '';
+  const status = searchParams.get('status') ?? 'active';
+  const page = Number(searchParams.get('page')) || 1;
+
+  const fetchBookings = useCallback(
+    () => getAdminBookings({ from, to, roomId, status }, page),
+    [from, to, roomId, status, page],
+  );
+  const { data, error, isLoading, refetch } = useFetch(fetchBookings);
+
+  function renderList() {
+    if (error) {
+      return (
+        <Alert.Root status="error">
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Title>{error.message}</Alert.Title>
+          </Alert.Content>
+          <Button size="sm" onClick={refetch}>
+            Try again
+          </Button>
+        </Alert.Root>
+      );
+    }
+    if (!data) {
+      return <Skeleton height="48" />;
+    }
+    if (data.items.length === 0) {
+      return (
+        <EmptyState.Root>
+          <EmptyState.Content>
+            <EmptyState.Title>No bookings found</EmptyState.Title>
+            <EmptyState.Description>
+              Try other dates or filters.
+            </EmptyState.Description>
+          </EmptyState.Content>
+        </EmptyState.Root>
+      );
+    }
+    return (
+      <div
+        aria-busy={isLoading}
+        style={{ opacity: isLoading ? 0.5 : 1 }}
+      >
+        <AdminBookingTable bookings={data.items} />
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <Heading mb="6">Bookings</Heading>
+      {renderList()}
+    </>
+  );
+}

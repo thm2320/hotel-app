@@ -51,3 +51,29 @@ export type LoginInput = {
   username: string;
   password: string;
 };
+
+export type AdminBooking = {
+  id: string;
+  confirmationCode: string;
+  status: 'active' | 'cancelled';
+  room: { id: string; name: string };
+  from: string;
+  to: string;
+  guests: number;
+  guestName: string;
+  guestEmail: string;
+};
+
+export type AdminBookingList = {
+  items: AdminBooking[];
+  total: number;
+  page: number;
+  pageSize: number;
+};
+
+export type AdminBookingFilters = {
+  from: string;
+  to: string;
+  roomId: string;
+  status: string;
+};
