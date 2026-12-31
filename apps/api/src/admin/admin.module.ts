@@ -9,13 +9,15 @@ import connectPgSimple from 'connect-pg-simple';
 import session from 'express-session';
 import { AdminAuthController } from './admin-auth.controller';
 import { AdminAuthService } from './admin-auth.service';
+import { AdminBookingController } from './admin-booking.controller';
+import { AdminBookingService } from './admin-booking.service';
 import { SESSION_COOKIE } from './admin-session';
 
 const SESSION_MAX_AGE_MS = 8 * 60 * 60 * 1000;
 
 @Module({
-  controllers: [AdminAuthController],
-  providers: [AdminAuthService],
+  controllers: [AdminAuthController, AdminBookingController],
+  providers: [AdminAuthService, AdminBookingService],
 })
 export class AdminModule implements NestModule, OnApplicationShutdown {
   private readonly sessionSecret: string;
