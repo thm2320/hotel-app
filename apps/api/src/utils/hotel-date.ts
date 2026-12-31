@@ -26,3 +26,8 @@ export function getHotelTime(): string {
 export function getNextDate(date: string): string {
   return format(addDays(parseISO(date), 1), 'yyyy-MM-dd');
 }
+
+export function getStartOfDay(date: string): Date {
+  const isoDate = parseISO(date, { in: tz(getTimeZone()) });
+  return new Date(Number(isoDate));
+}
