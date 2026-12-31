@@ -7,6 +7,11 @@ import { RoomService } from './room.service';
 export class RoomController {
   constructor(private readonly roomService: RoomService) {}
 
+  @Get()
+  findAll(): Promise<RoomResponse[]> {
+    return this.roomService.findAll();
+  }
+
   @Get('available')
   findAvailable(
     @Query() query: GetAvailableRoomsQuery,

@@ -1,5 +1,5 @@
 import { tz } from '@date-fns/tz';
-import { format } from 'date-fns';
+import { addDays, format, parseISO } from 'date-fns';
 
 // Date as YYYY-MM-DD (format only, not a check that it is a real date)
 export const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -20,4 +20,14 @@ export function getTodayDate(): string {
 
 export function getHotelTime(): string {
   return format(new Date(), 'HH:mm', { in: tz(getTimeZone()) });
+}
+
+// Calendar day after a YYYY-MM-DD date
+export function getNextDate(date: string): string {
+  return format(addDays(parseISO(date), 1), 'yyyy-MM-dd');
+}
+
+export function getStartOfDay(date: string): Date {
+  const isoDate = parseISO(date, { in: tz(getTimeZone()) });
+  return new Date(Number(isoDate));
 }

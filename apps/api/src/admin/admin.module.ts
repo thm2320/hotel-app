@@ -11,6 +11,10 @@ import { AdminAuthController } from './admin-auth.controller';
 import { AdminAuthService } from './admin-auth.service';
 import { AdminBookingController } from './admin-booking.controller';
 import { AdminBookingService } from './admin-booking.service';
+import { AdminDinnerController } from './admin-dinner.controller';
+import { AdminDinnerService } from './admin-dinner.service';
+import { AdminReviewController } from './admin-review.controller';
+import { AdminReviewService } from './admin-review.service';
 import { BookingModule } from '../booking/booking.module';
 import { SESSION_COOKIE } from './admin-session';
 
@@ -18,8 +22,18 @@ const SESSION_MAX_AGE_MS = 8 * 60 * 60 * 1000;
 
 @Module({
   imports: [BookingModule],
-  controllers: [AdminAuthController, AdminBookingController],
-  providers: [AdminAuthService, AdminBookingService],
+  controllers: [
+    AdminAuthController,
+    AdminBookingController,
+    AdminDinnerController,
+    AdminReviewController,
+  ],
+  providers: [
+    AdminAuthService,
+    AdminBookingService,
+    AdminDinnerService,
+    AdminReviewService,
+  ],
 })
 export class AdminModule implements NestModule, OnApplicationShutdown {
   private readonly sessionSecret: string;
