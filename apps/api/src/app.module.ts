@@ -8,6 +8,7 @@ import { AppService } from './app.service';
 import { createOrmConfig } from './database/orm-config';
 import { RoomModule } from './room/room.module';
 import { BookingModule } from './booking/booking.module';
+import { AdminModule } from './admin/admin.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { BookingModule } from './booking/booking.module';
     }),
     RoomModule,
     BookingModule,
+    AdminModule,
   ],
   controllers: [AppController],
   providers: [AppService],
