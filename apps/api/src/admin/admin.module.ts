@@ -7,11 +7,16 @@ import {
 import { ConfigService } from '@nestjs/config';
 import connectPgSimple from 'connect-pg-simple';
 import session from 'express-session';
+import { AdminAuthController } from './admin-auth.controller';
+import { AdminAuthService } from './admin-auth.service';
 import { SESSION_COOKIE } from './admin-session';
 
 const SESSION_MAX_AGE_MS = 8 * 60 * 60 * 1000;
 
-@Module({})
+@Module({
+  controllers: [AdminAuthController],
+  providers: [AdminAuthService],
+})
 export class AdminModule implements NestModule, OnApplicationShutdown {
   private readonly sessionSecret: string;
   private readonly sessionStore: connectPgSimple.PGStore;
@@ -50,7 +55,6 @@ export class AdminModule implements NestModule, OnApplicationShutdown {
       .forRoutes('admin/*path');
   }
 
-  // close() is typed void but returns a promise, and Nest waits for it
   onApplicationShutdown() {
     return this.sessionStore.close();
   }
