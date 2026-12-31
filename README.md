@@ -20,7 +20,9 @@ npm run dev
 The API runs on http://localhost:3000/api.
 
 `db:setup` applies migrations;  
-`db:seed` adds 3 rooms and a few sample bookings (re-runable)
+`db:seed` adds 3 rooms, a few sample bookings and 2 demo admins (re-runable)
+
+Demo admin logins: `admin1` / `admin1` and `admin2` / `admin2`.
 
 ## Configuration (`apps/api/.env`)
 
