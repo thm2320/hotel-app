@@ -18,9 +18,10 @@ const MAX_COMMENT_LENGTH = 1000;
 type ReviewFormProps = {
   booking: Booking;
   onChange: (booking: Booking) => void;
+  onConflict: (messages: string[]) => void;
 };
 
-export default function ReviewForm({ booking, onChange }: ReviewFormProps) {
+export default function ReviewForm({ booking, onChange, onConflict }: ReviewFormProps) {
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -37,6 +38,11 @@ export default function ReviewForm({ booking, onChange }: ReviewFormProps) {
       });
       onChange({ ...booking, review, canReview: false });
     } catch (err) {
+      // already reviewed (e.g. in another tab): the page reloads the booking
+      if (err instanceof ApiError && err.status === 409) {
+        onConflict(err.messages);
+        return;
+      }
       setErrorMessages(
         err instanceof ApiError
           ? err.messages
@@ -91,9 +97,7 @@ export default function ReviewForm({ booking, onChange }: ReviewFormProps) {
             disabled={isSubmitting}
           />
           <Field.HelperText w="full" textAlign="end">
-            <Text as="span">
-              {comment.length}/{MAX_COMMENT_LENGTH}
-            </Text>
+            {comment.length}/{MAX_COMMENT_LENGTH}
           </Field.HelperText>
         </Field.Root>
 
