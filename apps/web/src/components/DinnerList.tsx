@@ -10,7 +10,8 @@ import {
   Stack,
   Text,
 } from '@chakra-ui/react';
-import { ApiError, updateDinners } from '../api/booking.ts';
+import { updateDinners } from '../api/booking.ts';
+import { ApiError } from '../api/request.ts';
 import type { Booking } from '../api/types/index.ts';
 import {
   formatDateWithWeekday,

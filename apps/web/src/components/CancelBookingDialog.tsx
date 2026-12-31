@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert, Button, Dialog, Portal, Text } from '@chakra-ui/react';
-import { ApiError, cancelBooking } from '../api/booking.ts';
+import { cancelBooking } from '../api/booking.ts';
+import { ApiError } from '../api/request.ts';
 import type { Booking } from '../api/types/index.ts';
 
 type CancelBookingDialogProps = {
