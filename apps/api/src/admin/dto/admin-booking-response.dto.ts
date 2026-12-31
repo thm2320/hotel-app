@@ -1,3 +1,5 @@
+import { ReviewResponse } from '../../booking/dto/review-response.dto';
+
 export interface AdminBookingResponse {
   id: string;
   confirmationCode: string;
@@ -8,6 +10,14 @@ export interface AdminBookingResponse {
   guests: number;
   guestName: string;
   guestEmail: string;
+}
+
+export interface AdminBookingDetailResponse extends AdminBookingResponse {
+  cancelledAt: Date | null;
+  createdAt: Date;
+  nights: number;
+  dinners: string[];
+  review: ReviewResponse | null;
 }
 
 export interface AdminBookingListResponse {
