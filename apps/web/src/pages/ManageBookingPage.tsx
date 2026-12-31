@@ -11,7 +11,8 @@ import {
   Text,
 } from '@chakra-ui/react';
 import { Link as RouterLink, useParams } from 'react-router';
-import { ApiError, getBooking } from '../api/booking.ts';
+import { getBooking } from '../api/booking.ts';
+import { ApiError } from '../api/request.ts';
 import BookingDetails from '../components/BookingDetails.tsx';
 import CancelBookingDialog from '../components/CancelBookingDialog.tsx';
 import DinnerList from '../components/DinnerList.tsx';

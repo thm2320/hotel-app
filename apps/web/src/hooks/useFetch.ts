@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ApiError } from '../api/booking.ts';
+import { ApiError } from '../api/request.ts';
 
 export function useFetch<T>(fetcher: () => Promise<T>, enabled = true) {
   const [isLoading, setIsLoading] = useState<boolean>(true);

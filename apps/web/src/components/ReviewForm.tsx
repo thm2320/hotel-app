@@ -9,7 +9,8 @@ import {
   Text,
   Textarea,
 } from '@chakra-ui/react';
-import { ApiError, createReview } from '../api/booking.ts';
+import { createReview } from '../api/booking.ts';
+import { ApiError } from '../api/request.ts';
 import type { Booking } from '../api/types/index.ts';
 
 const MAX_RATING = 5;

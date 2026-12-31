@@ -41,3 +41,13 @@ export type CreateReviewInput = {
   rating: number;
   comment?: string;
 };
+
+export type AdminUser = {
+  id: string;
+  username: string;
+};
+
+export type LoginInput = {
+  username: string;
+  password: string;
+};

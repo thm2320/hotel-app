@@ -10,7 +10,8 @@ import {
   Stack,
   Text,
 } from '@chakra-ui/react';
-import { ApiError, createBooking } from '../api/booking.ts';
+import { createBooking } from '../api/booking.ts';
+import { ApiError } from '../api/request.ts';
 import type { Booking, Room } from '../api/types/index.ts';
 import { formatDate } from '../utils/date.ts';
 
