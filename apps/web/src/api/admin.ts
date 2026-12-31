@@ -38,7 +38,7 @@ export function getAdminBookings(
   { from, to, roomId, status }: AdminBookingFilters,
   page: number,
 ): Promise<AdminBookingList> {
-  const params = new URLSearchParams({ from, to, page: String(page) });
+  const params = new URLSearchParams({ from, to, page: String(page), pageSize: '20' });
   if (roomId) params.set('roomIds', roomId);
   if (status !== 'all') params.set('status', status);
   return adminRequest<AdminBookingList>(`/admin/bookings?${params}`);
