@@ -8,6 +8,11 @@ import { GetAvailableRoomsQuery } from './dto/get-available-rooms-query.dto';
 export class RoomService {
   constructor(private readonly em: EntityManager) {}
 
+  async findAll(): Promise<RoomResponse[]> {
+    const rooms = await this.em.find(Room, {}, { orderBy: { name: 'asc' } });
+    return rooms.map((r) => this.formatRoom(r));
+  }
+
   async findAvailable(query: GetAvailableRoomsQuery): Promise<RoomResponse[]> {
     const booked = await this.em.find(Booking, {
       status: BookingStatus.Active,
@@ -20,10 +25,10 @@ export class RoomService {
       bookedIds.length ? { id: { $nin: bookedIds } } : {},
       { orderBy: { name: 'asc' } },
     );
-    return rooms.map((r) => ({
-      id: r.id,
-      name: r.name,
-      capacity: r.capacity,
-    }));
+    return rooms.map((r) => this.formatRoom(r));
+  }
+
+  private formatRoom({ id, name, capacity }: Room): RoomResponse {
+    return { id, name, capacity };
   }
 }
