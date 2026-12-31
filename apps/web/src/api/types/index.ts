@@ -4,6 +4,12 @@ export type Room = {
   capacity: number;
 };
 
+export type Review = {
+  rating: number;
+  comment: string | null;
+  createdAt: string;
+};
+
 export type Booking = {
   confirmationCode: string;
   status: 'active' | 'cancelled';
@@ -18,6 +24,8 @@ export type Booking = {
   guestEmail: string;
   createdAt: string;
   dinners: string[];
+  canReview: boolean;
+  review: Review | null;
 };
 
 export type CreateBookingInput = {
@@ -27,4 +35,9 @@ export type CreateBookingInput = {
   guests: number;
   guestName: string;
   guestEmail: string;
+};
+
+export type CreateReviewInput = {
+  rating: number;
+  comment?: string;
 };

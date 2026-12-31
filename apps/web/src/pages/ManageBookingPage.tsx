@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import {
   Alert,
   Badge,
@@ -16,6 +16,8 @@ import BookingDetails from '../components/BookingDetails.tsx';
 import CancelBookingDialog from '../components/CancelBookingDialog.tsx';
 import DinnerList from '../components/DinnerList.tsx';
 import FindBookingForm from '../components/FindBookingForm.tsx';
+import ReviewForm from '../components/ReviewForm.tsx';
+import ReviewSummary from '../components/ReviewSummary.tsx';
 import { useFetch } from '../hooks/useFetch.ts';
 import { formatDate } from '../utils/date.ts';
 
@@ -29,7 +31,17 @@ export default function ManageBookingPage() {
     error,
     isLoading,
   } = useFetch(fetchBooking);
+  const [conflictMessages, setConflictMessages] = useState<string[]>([]);
   const notFound = error instanceof ApiError && error.status === 404;
+
+  async function handleReviewConflict(messages: string[]) {
+    setConflictMessages(messages);
+    try {
+      setBooking(await getBooking(code));
+    } catch {
+      // keep the form and the message if the reload fails
+    }
+  }
 
   if (isLoading) {
     return (
@@ -95,6 +107,40 @@ export default function ManageBookingPage() {
           <BookingDetails booking={booking} />
         </Card.Body>
       </Card.Root>
+
+      {(booking.review || booking.canReview || booking.status === 'active') && (
+        <Card.Root>
+          <Card.Body>
+            <Heading size="md" mb="3">
+              Your review
+            </Heading>
+            {conflictMessages.length > 0 && (
+              <Alert.Root status="error" mb="4">
+                <Alert.Indicator />
+                <Alert.Content>
+                  {conflictMessages.map((message) => (
+                    <Alert.Title key={message}>{message}</Alert.Title>
+                  ))}
+                </Alert.Content>
+              </Alert.Root>
+            )}
+            {booking.review ? (
+              <ReviewSummary review={booking.review} />
+            ) : booking.canReview ? (
+              <ReviewForm
+                booking={booking}
+                onChange={setBooking}
+                onConflict={handleReviewConflict}
+              />
+            ) : (
+              <Text color="fg.muted">
+                You can leave a review from your check-out date (
+                {formatDate(booking.to)})
+              </Text>
+            )}
+          </Card.Body>
+        </Card.Root>
+      )}
 
       {booking.status === 'active' && (
         <Card.Root>
