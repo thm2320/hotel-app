@@ -24,4 +24,8 @@ export class AdminAuthService {
     }
     return admin;
   }
+
+  findAdminById(id: string): Promise<AdminUser> {
+    return this.em.findOneOrFail(AdminUser, { id });
+  }
 }

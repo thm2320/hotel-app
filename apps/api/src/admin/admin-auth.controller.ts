@@ -2,14 +2,17 @@ import { promisify } from 'node:util';
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
   Post,
   Req,
   Res,
+  UseGuards,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { SESSION_COOKIE } from './admin-session';
+import { AdminGuard } from './admin.guard';
 import { AdminAuthService } from './admin-auth.service';
 import { AdminResponse } from './dto/admin-response.dto';
 import { LoginDto } from './dto/login.dto';
@@ -41,5 +44,15 @@ export class AdminAuthController {
   ): Promise<void> {
     await promisify(req.session.destroy.bind(req.session))();
     res.clearCookie(SESSION_COOKIE);
+  }
+
+  @Get('me')
+  @UseGuards(AdminGuard)
+  async me(@Req() req: Request): Promise<AdminResponse> {
+    // the guard has checked that adminId is set
+    const admin = await this.adminAuthService.findAdminById(
+      req.session.adminId!,
+    );
+    return { id: admin.id, username: admin.username };
   }
 }
