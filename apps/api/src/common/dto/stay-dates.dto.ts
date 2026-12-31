@@ -1,7 +1,7 @@
 import { IsISO8601, Matches, ValidateBy } from 'class-validator';
 import { getTimeZone, getTodayDate, ISO_DATE } from '../../utils/hotel-date';
 
-const isIsoDate = (value: unknown): value is string =>
+export const isIsoDate = (value: unknown): value is string =>
   typeof value === 'string' && ISO_DATE.test(value);
 
 export class StayDatesDto {

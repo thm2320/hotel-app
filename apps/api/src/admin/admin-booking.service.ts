@@ -1,0 +1,36 @@
+import { type FilterQuery } from '@mikro-orm/core';
+import { EntityManager } from '@mikro-orm/postgresql';
+import { Injectable } from '@nestjs/common';
+import { Booking } from '../entities';
+import { GetBookingsQuery } from './dto/get-bookings-query.dto';
+
+@Injectable()
+export class AdminBookingService {
+  constructor(private readonly em: EntityManager) {}
+
+  findBookings({
+    from,
+    to,
+    roomIds,
+    status,
+    page,
+    pageSize,
+  }: GetBookingsQuery): Promise<[Booking[], number]> {
+    const where: FilterQuery<Booking> = {
+      checkIn: { $lte: to },
+      checkOut: { $gte: from },
+    };
+    if (roomIds?.length) {
+      where.room = { $in: roomIds };
+    }
+    if (status) {
+      where.status = status;
+    }
+    return this.em.findAndCount(Booking, where, {
+      populate: ['room'],
+      orderBy: { checkIn: 'asc', room: { name: 'asc' }, id: 'asc' },
+      limit: pageSize,
+      offset: (page - 1) * pageSize,
+    });
+  }
+}
