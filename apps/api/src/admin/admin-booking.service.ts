@@ -1,12 +1,16 @@
 import { type FilterQuery } from '@mikro-orm/core';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Booking } from '../entities';
+import { BookingService } from '../booking/booking.service';
+import { Booking, BookingStatus } from '../entities';
 import { GetBookingsQuery } from './dto/get-bookings-query.dto';
 
 @Injectable()
 export class AdminBookingService {
-  constructor(private readonly em: EntityManager) {}
+  constructor(
+    private readonly em: EntityManager,
+    private readonly bookingService: BookingService,
+  ) {}
 
   findBookings({
     from,
@@ -42,6 +46,14 @@ export class AdminBookingService {
     );
     if (!booking) {
       throw new NotFoundException('Booking not found');
+    }
+    return booking;
+  }
+
+  async cancelBookingById(id: string): Promise<Booking> {
+    const booking = await this.findBookingById(id);
+    if (booking.status !== BookingStatus.Cancelled) {
+      await this.bookingService.cancelBooking(booking);
     }
     return booking;
   }

@@ -125,12 +125,18 @@ export class BookingService {
           `Booking can only be cancelled before the check-in date (${booking.checkIn})`,
         );
       }
-      booking.status = BookingStatus.Cancelled;
-      booking.cancelledAt = new Date();
-      booking.dinners.removeAll();
-      await this.em.flush();
+      await this.cancelBooking(booking);
     }
     return booking;
+  }
+
+  // no date rule here: guests are checked above, admins can cancel at any time
+  // dinners must be populated
+  async cancelBooking(booking: Booking): Promise<void> {
+    booking.status = BookingStatus.Cancelled;
+    booking.cancelledAt = new Date();
+    booking.dinners.removeAll();
+    await this.em.flush();
   }
 
   async updateDinnersByCode(

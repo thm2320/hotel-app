@@ -11,11 +11,13 @@ import { AdminAuthController } from './admin-auth.controller';
 import { AdminAuthService } from './admin-auth.service';
 import { AdminBookingController } from './admin-booking.controller';
 import { AdminBookingService } from './admin-booking.service';
+import { BookingModule } from '../booking/booking.module';
 import { SESSION_COOKIE } from './admin-session';
 
 const SESSION_MAX_AGE_MS = 8 * 60 * 60 * 1000;
 
 @Module({
+  imports: [BookingModule],
   controllers: [AdminAuthController, AdminBookingController],
   providers: [AdminAuthService, AdminBookingService],
 })

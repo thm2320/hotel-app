@@ -1,8 +1,11 @@
 import {
   Controller,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseUUIDPipe,
+  Post,
   Query,
   UseGuards,
 } from '@nestjs/common';
@@ -41,6 +44,15 @@ export class AdminBookingController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<AdminBookingDetailResponse> {
     const booking = await this.adminBookingService.findBookingById(id);
+    return this.formatBookingDetail(booking);
+  }
+
+  @Post(':id/cancel')
+  @HttpCode(HttpStatus.OK)
+  async cancel(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<AdminBookingDetailResponse> {
+    const booking = await this.adminBookingService.cancelBookingById(id);
     return this.formatBookingDetail(booking);
   }
 
