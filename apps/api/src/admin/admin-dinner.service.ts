@@ -14,7 +14,7 @@ export class AdminDinnerService {
   async countDinners(): Promise<DinnerCountsResponse> {
     const today = getTodayDate();
     const tomorrow = getNextDate(today);
-    
+
     const rows = await this.em.execute<DinnerCount[]>(
       `select d.date, sum(b.guests)::int as count
        from dinner d

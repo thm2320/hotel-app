@@ -21,7 +21,11 @@ type ReviewFormProps = {
   onConflict: (messages: string[]) => void;
 };
 
-export default function ReviewForm({ booking, onChange, onConflict }: ReviewFormProps) {
+export default function ReviewForm({
+  booking,
+  onChange,
+  onConflict,
+}: ReviewFormProps) {
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);

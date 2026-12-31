@@ -26,9 +26,7 @@ export default function ReviewSummary({ review }: ReviewSummaryProps) {
           {review.rating} out of {MAX_RATING}
         </Text>
       </HStack>
-      {review.comment && (
-        <Text whiteSpace="pre-wrap">{review.comment}</Text>
-      )}
+      {review.comment && <Text whiteSpace="pre-wrap">{review.comment}</Text>}
       <Text color="fg.muted" fontSize="sm">
         Reviewed on {formatDate(review.createdAt)}
       </Text>
