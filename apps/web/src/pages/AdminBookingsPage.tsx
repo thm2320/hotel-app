@@ -2,12 +2,15 @@ import { useCallback } from 'react';
 import { useSearchParams } from 'react-router';
 import { Alert, Button, EmptyState, Heading, Skeleton } from '@chakra-ui/react';
 import { getAdminBookings } from '../api/admin.ts';
+import { getRooms } from '../api/booking.ts';
+import type { AdminBookingFilters } from '../api/types/index.ts';
 import { useFetch } from '../hooks/useFetch.ts';
 import { getHotelToday } from '../utils/date.ts';
 import AdminBookingTable from '../components/AdminBookingTable.tsx';
+import AdminBookingFilterForm from '../components/AdminBookingFilterForm.tsx';
 
 export default function AdminBookingsPage() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const from = searchParams.get('from') || getHotelToday();
   const to = searchParams.get('to') || from; // always send both dates
   const roomId = searchParams.get('roomId') ?? '';
@@ -19,6 +22,18 @@ export default function AdminBookingsPage() {
     [from, to, roomId, status, page],
   );
   const { data, error, isLoading, refetch } = useFetch(fetchBookings);
+
+  const { data: rooms, error: roomsError } = useFetch(getRooms);
+
+  function applyFilters(next: AdminBookingFilters) {
+    const current = new URLSearchParams({ from, to, roomId, status });
+    const params = new URLSearchParams(next);
+    if (page === 1 && params.toString() === current.toString()) {
+      refetch();
+    } else {
+      setSearchParams(params);
+    }
+  }
 
   function renderList() {
     if (error) {
@@ -50,10 +65,7 @@ export default function AdminBookingsPage() {
       );
     }
     return (
-      <div
-        aria-busy={isLoading}
-        style={{ opacity: isLoading ? 0.5 : 1 }}
-      >
+      <div aria-busy={isLoading} style={{ opacity: isLoading ? 0.5 : 1 }}>
         <AdminBookingTable bookings={data.items} />
       </div>
     );
@@ -62,6 +74,13 @@ export default function AdminBookingsPage() {
   return (
     <>
       <Heading mb="6">Bookings</Heading>
+      <AdminBookingFilterForm
+        key={`${from}|${to}|${roomId}|${status}`}
+        initialFilters={{ from, to, roomId, status }}
+        rooms={rooms ?? []}
+        roomsFailed={!!roomsError}
+        onApply={applyFilters}
+      />
       {renderList()}
     </>
   );

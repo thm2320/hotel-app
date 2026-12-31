@@ -7,6 +7,10 @@ import type {
   Room,
 } from './types/index.ts';
 
+export function getRooms(): Promise<Room[]> {
+  return request<Room[]>('/rooms');
+}
+
 export function getAvailableRooms(from: string, to: string): Promise<Room[]> {
   const params = new URLSearchParams({ from, to });
   return request<Room[]>(`/rooms/available?${params}`);
