@@ -50,3 +50,10 @@ export function getAdminBooking(id: string): Promise<AdminBookingDetail> {
     `/admin/bookings/${encodeURIComponent(id)}`,
   );
 }
+
+export function cancelAdminBooking(id: string): Promise<AdminBookingDetail> {
+  return adminRequest<AdminBookingDetail>(
+    `/admin/bookings/${encodeURIComponent(id)}/cancel`,
+    { method: 'POST' },
+  );
+}

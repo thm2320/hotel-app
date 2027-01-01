@@ -10,28 +10,50 @@ import {
   Stack,
   Text,
 } from '@chakra-ui/react';
-import { Link as RouterLink, useParams } from 'react-router';
-import { getAdminBooking } from '../api/admin.ts';
+import { Link as RouterLink, useLocation, useParams } from 'react-router';
+import { cancelAdminBooking, getAdminBooking } from '../api/admin.ts';
 import { ApiError } from '../api/request.ts';
+import CancelBookingDialog from '../components/CancelBookingDialog.tsx';
 import BookingDetails from '../components/BookingDetails.tsx';
 import BookingStatusBadge from '../components/BookingStatusBadge.tsx';
 import ReviewSummary from '../components/ReviewSummary.tsx';
 import { useFetch } from '../hooks/useFetch.ts';
-import { formatDateTime, formatDateWithWeekday } from '../utils/date.ts';
+import type { AdminBookingDetail } from '../api/types/index.ts';
+import {
+  formatDate,
+  formatDateTime,
+  formatDateWithWeekday,
+  getHotelToday,
+} from '../utils/date.ts';
+
+function getCancelWarning({ from, to }: AdminBookingDetail) {
+  const today = getHotelToday();
+  if (today > to) return `This stay ended on ${formatDate(to)}.`;
+  if (today >= from) return `This stay started on ${formatDate(from)}.`;
+  return undefined;
+}
 
 export default function AdminBookingPage() {
   const { id = '' } = useParams();
+  const listUrl =
+    (useLocation().state?.listUrl as string | undefined) ?? '/admin';
 
   const fetchBooking = useCallback(() => getAdminBooking(id), [id]);
-  const { data: booking, error, isLoading, refetch } = useFetch(fetchBooking);
+  const {
+    data: booking,
+    setData: setBooking,
+    error,
+    isLoading,
+    refetch,
+  } = useFetch(fetchBooking);
 
   // the API answers 400 when the id in the URL is not a uuid
   const notFound =
     error instanceof ApiError && (error.status === 404 || error.status === 400);
 
   const backLink = (
-    <Button variant="ghost" asChild alignSelf="flex-start">
-      <RouterLink to="/admin">Back to bookings</RouterLink>
+    <Button variant="outline" asChild alignSelf="flex-start">
+      <RouterLink to={listUrl}>Back to Overview</RouterLink>
     </Button>
   );
 
@@ -141,6 +163,21 @@ export default function AdminBookingPage() {
           )}
         </Card.Body>
       </Card.Root>
+
+      {booking.status === 'active' && (
+        <Card.Root>
+          <Card.Body>
+            <CancelBookingDialog
+              code={booking.confirmationCode}
+              description="This frees the room and removes the guest's dinners. You can't undo this."
+              warning={getCancelWarning(booking)}
+              onConfirm={async () =>
+                setBooking(await cancelAdminBooking(booking.id))
+              }
+            />
+          </Card.Body>
+        </Card.Root>
+      )}
     </Stack>
   );
 }
