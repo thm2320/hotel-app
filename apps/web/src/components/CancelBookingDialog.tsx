@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import { Alert, Button, Dialog, Portal, Text } from '@chakra-ui/react';
-import { cancelBooking } from '../api/booking.ts';
 import { ApiError } from '../api/request.ts';
-import type { Booking } from '../api/types/index.ts';
 
 type CancelBookingDialogProps = {
   code: string;
-  onChange: (booking: Booking) => void;
+  description: string;
+  warning?: string;
+  onConfirm: () => Promise<void>;
 };
 
 export default function CancelBookingDialog({
   code,
-  onChange,
+  description,
+  warning,
+  onConfirm,
 }: CancelBookingDialogProps) {
   const [open, setOpen] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
@@ -21,8 +23,7 @@ export default function CancelBookingDialog({
     setErrorMessages([]);
     setIsCancelling(true);
     try {
-      const booking = await cancelBooking(code);
-      onChange(booking);
+      await onConfirm();
       setOpen(false);
     } catch (err) {
       setErrorMessages(
@@ -67,10 +68,15 @@ export default function CancelBookingDialog({
                   </Alert.Content>
                 </Alert.Root>
               )}
-              <Text>
-                This frees the room and removes your dinners. You can't undo
-                this.
-              </Text>
+              {warning && (
+                <Alert.Root status="warning" mb="4">
+                  <Alert.Indicator />
+                  <Alert.Content>
+                    <Alert.Title>{warning}</Alert.Title>
+                  </Alert.Content>
+                </Alert.Root>
+              )}
+              <Text>{description}</Text>
             </Dialog.Body>
             <Dialog.Footer>
               <Dialog.ActionTrigger asChild>
