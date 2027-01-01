@@ -10,6 +10,7 @@ import AdminLoginPage from './pages/AdminLoginPage.tsx';
 import AdminBookingsOverviewPage from './pages/AdminBookingsOverviewPage.tsx';
 import AdminBookingPage from './pages/AdminBookingPage.tsx';
 import AdminDinnersPage from './pages/AdminDinnersPage.tsx';
+import AdminReviewsPage from './pages/AdminReviewsPage.tsx';
 
 export default function App() {
   return (
@@ -29,6 +30,7 @@ export default function App() {
           <Route index element={<AdminBookingsOverviewPage />} />
           <Route path="bookings/:id" element={<AdminBookingPage />} />
           <Route path="dinners" element={<AdminDinnersPage />} />
+          <Route path="reviews" element={<AdminReviewsPage />} />
         </Route>
       </Routes>
     </Box>
