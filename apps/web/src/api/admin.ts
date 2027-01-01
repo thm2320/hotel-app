@@ -4,6 +4,7 @@ import type {
   AdminBookingFilters,
   AdminBookingList,
   AdminUser,
+  DinnerTotals,
   LoginInput,
 } from './types/index.ts';
 
@@ -39,7 +40,12 @@ export function getAdminBookings(
   { from, to, roomId, status }: AdminBookingFilters,
   page: number,
 ): Promise<AdminBookingList> {
-  const params = new URLSearchParams({ from, to, page: String(page), pageSize: '20' });
+  const params = new URLSearchParams({
+    from,
+    to,
+    page: String(page),
+    pageSize: '20',
+  });
   if (roomId) params.set('roomIds', roomId);
   if (status !== 'all') params.set('status', status);
   return adminRequest<AdminBookingList>(`/admin/bookings?${params}`);
@@ -56,4 +62,8 @@ export function cancelAdminBooking(id: string): Promise<AdminBookingDetail> {
     `/admin/bookings/${encodeURIComponent(id)}/cancel`,
     { method: 'POST' },
   );
+}
+
+export function getDinnerTotals(): Promise<DinnerTotals> {
+  return adminRequest<DinnerTotals>('/admin/dinners/total');
 }
