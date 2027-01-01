@@ -12,6 +12,7 @@ import {
 } from '@chakra-ui/react';
 import {
   Link as RouterLink,
+  NavLink,
   Navigate,
   Outlet,
   useNavigate,
@@ -20,6 +21,11 @@ import { SESSION_ENDED_EVENT, getMe, logout } from '../api/admin.ts';
 import { useFetch } from '../hooks/useFetch.ts';
 
 const ADMIN_NAME = 'Hotel admin';
+
+const NAV_LINKS = [
+  { to: '/admin', label: 'Bookings' },
+  { to: '/admin/dinners', label: 'Dinners' },
+];
 
 export default function AdminLayout() {
   const navigate = useNavigate();
@@ -93,10 +99,29 @@ export default function AdminLayout() {
         color="colorPalette.contrast"
       >
         <Container maxW="7xl">
-          <HStack justifyContent="space-between">
-            <Link asChild fontWeight="bold" fontSize="xl" color="inherit">
-              <RouterLink to="/admin">{ADMIN_NAME}</RouterLink>
-            </Link>
+          <HStack justifyContent="space-between" wrap="wrap">
+            <HStack gap="6">
+              <Link asChild fontWeight="bold" fontSize="xl" color="inherit">
+                <RouterLink to="/admin">{ADMIN_NAME}</RouterLink>
+              </Link>
+              <HStack as="nav" gap="4">
+                {NAV_LINKS.map(({ to, label }) => (
+                  <Link
+                    key={to}
+                    asChild
+                    color="inherit"
+                    _currentPage={{
+                      fontWeight: 'bold',
+                      textDecoration: 'underline',
+                    }}
+                  >
+                    <NavLink to={to} end>
+                      {label}
+                    </NavLink>
+                  </Link>
+                ))}
+              </HStack>
+            </HStack>
             <HStack gap="4">
               <Text>{admin.username}</Text>
               <Button
