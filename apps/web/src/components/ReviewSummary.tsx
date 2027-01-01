@@ -1,6 +1,6 @@
 import { RatingGroup, HStack, Stack, Text } from '@chakra-ui/react';
 import type { Review } from '../api/types/index.ts';
-import { formatDate } from '../utils/date.ts';
+import { formatDateTime } from '../utils/date.ts';
 
 const MAX_RATING = 5;
 
@@ -26,9 +26,13 @@ export default function ReviewSummary({ review }: ReviewSummaryProps) {
           {review.rating} out of {MAX_RATING}
         </Text>
       </HStack>
-      {review.comment && <Text whiteSpace="pre-wrap">{review.comment}</Text>}
+      {review.comment && (
+        <Text whiteSpace="pre-wrap" overflowWrap="anywhere">
+          {review.comment}
+        </Text>
+      )}
       <Text color="fg.muted" fontSize="sm">
-        Reviewed on {formatDate(review.createdAt)}
+        Reviewed on {formatDateTime(review.createdAt)}
       </Text>
     </Stack>
   );

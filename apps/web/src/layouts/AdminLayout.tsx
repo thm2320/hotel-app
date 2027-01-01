@@ -25,6 +25,7 @@ const ADMIN_NAME = 'Hotel admin';
 const NAV_LINKS = [
   { to: '/admin', label: 'Bookings' },
   { to: '/admin/dinners', label: 'Dinners' },
+  { to: '/admin/reviews', label: 'Reviews' },
 ];
 
 export default function AdminLayout() {
@@ -100,7 +101,7 @@ export default function AdminLayout() {
       >
         <Container maxW="7xl">
           <HStack justifyContent="space-between" wrap="wrap">
-            <HStack gap="6">
+            <HStack gap="6" wrap="wrap">
               <Link asChild fontWeight="bold" fontSize="xl" color="inherit">
                 <RouterLink to="/admin">{ADMIN_NAME}</RouterLink>
               </Link>

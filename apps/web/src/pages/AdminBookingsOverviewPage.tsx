@@ -1,14 +1,6 @@
 import { useCallback } from 'react';
 import { useSearchParams } from 'react-router';
-import {
-  Alert,
-  Button,
-  EmptyState,
-  Heading,
-  HStack,
-  Pagination,
-  Skeleton,
-} from '@chakra-ui/react';
+import { Alert, Button, EmptyState, Heading, Skeleton } from '@chakra-ui/react';
 import { getAdminBookings } from '../api/admin.ts';
 import { getRooms } from '../api/booking.ts';
 import type { AdminBookingFilters } from '../api/types/index.ts';
@@ -16,6 +8,7 @@ import { useFetch } from '../hooks/useFetch.ts';
 import { getHotelToday } from '../utils/date.ts';
 import AdminBookingTable from '../components/AdminBookingTable.tsx';
 import AdminBookingFilterForm from '../components/AdminBookingFilterForm.tsx';
+import AdminPagination from '../components/AdminPagination.tsx';
 
 export default function AdminBookingsOverviewPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -47,35 +40,6 @@ export default function AdminBookingsOverviewPage() {
     const params = new URLSearchParams({ from, to, roomId, status });
     params.set('page', String(nextPage));
     setSearchParams(params);
-  }
-
-  function renderPager() {
-    if (error || !data || data.total === 0) return null;
-    return (
-      <Pagination.Root
-        mt="4"
-        count={data.total}
-        pageSize={data.pageSize}
-        page={page}
-        onPageChange={(details) => goToPage(details.page)}
-      >
-        <HStack justifyContent="space-between">
-          {data.items.length > 0 && <Pagination.PageText format="long" />}
-          <HStack>
-            <Pagination.PrevTrigger asChild>
-              <Button size="sm" variant="outline">
-                Previous
-              </Button>
-            </Pagination.PrevTrigger>
-            <Pagination.NextTrigger asChild>
-              <Button size="sm" variant="outline">
-                Next
-              </Button>
-            </Pagination.NextTrigger>
-          </HStack>
-        </HStack>
-      </Pagination.Root>
-    );
   }
 
   function renderList() {
@@ -125,7 +89,14 @@ export default function AdminBookingsOverviewPage() {
         onApply={applyFilters}
       />
       {renderList()}
-      {renderPager()}
+      {!error && data && data.total > 0 && (
+        <AdminPagination
+          total={data.total}
+          pageSize={data.pageSize}
+          page={page}
+          onPageChange={goToPage}
+        />
+      )}
     </>
   );
 }
