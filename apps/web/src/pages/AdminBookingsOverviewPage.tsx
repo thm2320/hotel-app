@@ -116,7 +116,7 @@ export default function AdminBookingsOverviewPage() {
 
   return (
     <>
-      <Heading mb="6">Bookings</Heading>
+      <Heading mb="6">Booking Overview</Heading>
       <AdminBookingFilterForm
         key={`${from}|${to}|${roomId}|${status}`}
         initialFilters={{ from, to, roomId, status }}
