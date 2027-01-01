@@ -1,6 +1,7 @@
-import { Badge, Table, Text } from '@chakra-ui/react';
+import { Table, Text } from '@chakra-ui/react';
 import type { AdminBooking } from '../api/types/index.ts';
 import { formatDate } from '../utils/date.ts';
+import BookingStatusBadge from './BookingStatusBadge.tsx';
 
 type AdminBookingTableProps = {
   bookings: AdminBooking[];
@@ -41,11 +42,7 @@ export default function AdminBookingTable({
               </Table.Cell>
               <Table.Cell>{booking.guests}</Table.Cell>
               <Table.Cell>
-                <Badge
-                  colorPalette={booking.status === 'active' ? 'green' : 'gray'}
-                >
-                  {booking.status}
-                </Badge>
+                <BookingStatusBadge status={booking.status} />
               </Table.Cell>
               <Table.Cell fontFamily="mono">
                 {booking.confirmationCode}

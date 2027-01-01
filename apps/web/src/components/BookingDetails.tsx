@@ -1,9 +1,9 @@
 import { DataList } from '@chakra-ui/react';
-import type { Booking } from '../api/types/index.ts';
+import type { AdminBooking, Booking } from '../api/types/index.ts';
 import { formatDate } from '../utils/date.ts';
 
 type BookingDetailsProps = {
-  booking: Booking;
+  booking: Booking | AdminBooking;
 };
 
 export default function BookingDetails({ booking }: BookingDetailsProps) {

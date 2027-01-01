@@ -16,6 +16,14 @@ export function formatDate(iso: string): string {
   );
 }
 
+export function formatDateTime(iso: string): string {
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: HOTEL_TIMEZONE,
+  }).format(parseISO(iso));
+}
+
 export function formatDateWithWeekday(iso: string): string {
   return new Intl.DateTimeFormat(undefined, {
     weekday: 'short',
