@@ -1,12 +1,6 @@
 import { useCallback } from 'react';
 import { useSearchParams } from 'react-router';
-import {
-  Alert,
-  Button,
-  EmptyState,
-  Heading,
-  Skeleton,
-} from '@chakra-ui/react';
+import { Alert, Button, EmptyState, Heading, Skeleton } from '@chakra-ui/react';
 import { getAdminBookings } from '../api/admin.ts';
 import { getRooms } from '../api/booking.ts';
 import type { AdminBookingFilters } from '../api/types/index.ts';

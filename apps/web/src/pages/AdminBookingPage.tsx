@@ -82,7 +82,9 @@ export default function AdminBookingPage() {
         <Alert.Root status="error">
           <Alert.Indicator />
           <Alert.Content>
-            <Alert.Title>{error?.message ?? 'Something went wrong'}</Alert.Title>
+            <Alert.Title>
+              {error?.message ?? 'Something went wrong'}
+            </Alert.Title>
           </Alert.Content>
         </Alert.Root>
         <Button onClick={refetch}>Try again</Button>
