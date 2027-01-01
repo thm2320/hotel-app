@@ -5,6 +5,7 @@ import { getAdminReviews } from '../api/admin.ts';
 import type { AdminReviewFilters } from '../api/types/index.ts';
 import { useFetch } from '../hooks/useFetch.ts';
 import AdminReviewCards from '../components/AdminReviewCards.tsx';
+import AdminPagination from '../components/AdminPagination.tsx';
 import AdminReviewFilterForm from '../components/AdminReviewFilterForm.tsx';
 
 export default function AdminReviewsPage() {
@@ -28,6 +29,12 @@ export default function AdminReviewsPage() {
     } else {
       setSearchParams(params);
     }
+  }
+
+  function goToPage(nextPage: number) {
+    const params = new URLSearchParams({ from, to, sort });
+    params.set('page', String(nextPage));
+    setSearchParams(params);
   }
 
   function renderList() {
@@ -75,6 +82,14 @@ export default function AdminReviewsPage() {
         onApply={applyFilters}
       />
       {renderList()}
+      {!error && data && data.total > 0 && (
+        <AdminPagination
+          total={data.total}
+          pageSize={data.pageSize}
+          page={page}
+          onPageChange={goToPage}
+        />
+      )}
     </>
   );
 }
