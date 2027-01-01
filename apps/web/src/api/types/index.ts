@@ -95,3 +95,26 @@ export type DinnerTotals = {
   today: DinnerCount;
   tomorrow: DinnerCount;
 };
+
+export type AdminReview = Review & {
+  id: string;
+  booking: {
+    id: string;
+    status: 'active' | 'cancelled';
+    guestName: string;
+    room: { id: string; name: string };
+  };
+};
+
+export type AdminReviewList = {
+  items: AdminReview[];
+  total: number;
+  page: number;
+  pageSize: number;
+};
+
+export type AdminReviewFilters = {
+  from: string;
+  to: string;
+  sort: string;
+};

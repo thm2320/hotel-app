@@ -3,6 +3,8 @@ import type {
   AdminBookingDetail,
   AdminBookingFilters,
   AdminBookingList,
+  AdminReviewFilters,
+  AdminReviewList,
   AdminUser,
   DinnerTotals,
   LoginInput,
@@ -66,4 +68,18 @@ export function cancelAdminBooking(id: string): Promise<AdminBookingDetail> {
 
 export function getDinnerTotals(): Promise<DinnerTotals> {
   return adminRequest<DinnerTotals>('/admin/dinners/total');
+}
+
+export function getAdminReviews(
+  { from, to, sort }: AdminReviewFilters,
+  page: number,
+): Promise<AdminReviewList> {
+  const params = new URLSearchParams({
+    sort,
+    page: String(page),
+    pageSize: '20',
+  });
+  if (from) params.set('from', from);
+  if (to) params.set('to', to);
+  return adminRequest<AdminReviewList>(`/admin/reviews?${params}`);
 }
