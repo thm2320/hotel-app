@@ -85,3 +85,13 @@ export type AdminBookingFilters = {
   roomId: string;
   status: string;
 };
+
+export type DinnerCount = {
+  date: string;
+  count: number;
+};
+
+export type DinnerTotals = {
+  today: DinnerCount;
+  tomorrow: DinnerCount;
+};
