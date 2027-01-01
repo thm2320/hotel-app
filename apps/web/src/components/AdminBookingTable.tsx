@@ -1,6 +1,8 @@
-import { Badge, Table, Text } from '@chakra-ui/react';
+import { Link, Table, Text } from '@chakra-ui/react';
+import { Link as RouterLink, useLocation } from 'react-router';
 import type { AdminBooking } from '../api/types/index.ts';
 import { formatDate } from '../utils/date.ts';
+import BookingStatusBadge from './BookingStatusBadge.tsx';
 
 type AdminBookingTableProps = {
   bookings: AdminBooking[];
@@ -9,6 +11,8 @@ type AdminBookingTableProps = {
 export default function AdminBookingTable({
   bookings,
 }: AdminBookingTableProps) {
+  const { search } = useLocation();
+
   return (
     <Table.ScrollArea borderWidth="1px" rounded="md">
       <Table.Root>
@@ -28,7 +32,16 @@ export default function AdminBookingTable({
             <Table.Row key={booking.id}>
               <Table.Cell>{booking.room.name}</Table.Cell>
               <Table.Cell maxW="64">
-                <Text truncate>{booking.guestName}</Text>
+                <Text truncate>
+                  <Link asChild display="inline" colorPalette="cyan">
+                    <RouterLink
+                      to={`/admin/bookings/${booking.id}`}
+                      state={{ listUrl: `/admin${search}` }}
+                    >
+                      {booking.guestName}
+                    </RouterLink>
+                  </Link>
+                </Text>
                 <Text truncate fontSize="sm" color="fg.muted">
                   {booking.guestEmail}
                 </Text>
@@ -41,11 +54,7 @@ export default function AdminBookingTable({
               </Table.Cell>
               <Table.Cell>{booking.guests}</Table.Cell>
               <Table.Cell>
-                <Badge
-                  colorPalette={booking.status === 'active' ? 'green' : 'gray'}
-                >
-                  {booking.status}
-                </Badge>
+                <BookingStatusBadge status={booking.status} />
               </Table.Cell>
               <Table.Cell fontFamily="mono">
                 {booking.confirmationCode}

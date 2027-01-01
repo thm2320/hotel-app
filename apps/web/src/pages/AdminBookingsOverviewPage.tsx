@@ -17,7 +17,7 @@ import { getHotelToday } from '../utils/date.ts';
 import AdminBookingTable from '../components/AdminBookingTable.tsx';
 import AdminBookingFilterForm from '../components/AdminBookingFilterForm.tsx';
 
-export default function AdminBookingsPage() {
+export default function AdminBookingsOverviewPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const from = searchParams.get('from') || getHotelToday();
   const to = searchParams.get('to') || from; // always send both dates
@@ -116,7 +116,7 @@ export default function AdminBookingsPage() {
 
   return (
     <>
-      <Heading mb="6">Bookings</Heading>
+      <Heading mb="6">Booking Overview</Heading>
       <AdminBookingFilterForm
         key={`${from}|${to}|${roomId}|${status}`}
         initialFilters={{ from, to, roomId, status }}

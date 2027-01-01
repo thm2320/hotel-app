@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react';
 import {
   Alert,
-  Badge,
   Button,
   Card,
   Heading,
@@ -11,8 +10,9 @@ import {
   Text,
 } from '@chakra-ui/react';
 import { Link as RouterLink, useParams } from 'react-router';
-import { getBooking } from '../api/booking.ts';
+import { cancelBooking, getBooking } from '../api/booking.ts';
 import { ApiError } from '../api/request.ts';
+import BookingStatusBadge from '../components/BookingStatusBadge.tsx';
 import BookingDetails from '../components/BookingDetails.tsx';
 import CancelBookingDialog from '../components/CancelBookingDialog.tsx';
 import DinnerList from '../components/DinnerList.tsx';
@@ -62,7 +62,7 @@ export default function ManageBookingPage() {
           {code}.
         </Text>
         <FindBookingForm />
-        <Button variant="ghost" asChild>
+        <Button variant="outline" asChild>
           <RouterLink to="/">Back to search</RouterLink>
         </Button>
       </Stack>
@@ -84,9 +84,7 @@ export default function ManageBookingPage() {
     <Stack gap="6">
       <HStack gap="3">
         <Heading>Booking {booking.confirmationCode}</Heading>
-        <Badge colorPalette={booking.status === 'active' ? 'green' : 'gray'}>
-          {booking.status === 'active' ? 'Active' : 'Cancelled'}
-        </Badge>
+        <BookingStatusBadge status={booking.status} />
       </HStack>
 
       {booking.status === 'cancelled' && booking.cancelledAt && (
@@ -156,7 +154,10 @@ export default function ManageBookingPage() {
           <Card.Body>
             <CancelBookingDialog
               code={booking.confirmationCode}
-              onChange={setBooking}
+              description="This frees the room and removes your dinners. You can't undo this."
+              onConfirm={async () =>
+                setBooking(await cancelBooking(booking.confirmationCode))
+              }
             />
           </Card.Body>
         </Card.Root>
