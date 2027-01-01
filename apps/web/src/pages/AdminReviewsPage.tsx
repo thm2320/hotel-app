@@ -2,11 +2,13 @@ import { useCallback } from 'react';
 import { useSearchParams } from 'react-router';
 import { Alert, Button, EmptyState, Heading, Skeleton } from '@chakra-ui/react';
 import { getAdminReviews } from '../api/admin.ts';
+import type { AdminReviewFilters } from '../api/types/index.ts';
 import { useFetch } from '../hooks/useFetch.ts';
 import AdminReviewCards from '../components/AdminReviewCards.tsx';
+import AdminReviewFilterForm from '../components/AdminReviewFilterForm.tsx';
 
 export default function AdminReviewsPage() {
-  const [searchParams] = useSearchParams(); // setter comes in Part 2
+  const [searchParams, setSearchParams] = useSearchParams();
   const from = searchParams.get('from') ?? '';
   const to = searchParams.get('to') ?? '';
   const sort = searchParams.get('sort') ?? 'latest';
@@ -17,6 +19,16 @@ export default function AdminReviewsPage() {
     [from, to, sort, page],
   );
   const { data, error, isLoading, refetch } = useFetch(fetchReviews);
+
+  function applyFilters(next: AdminReviewFilters) {
+    const current = new URLSearchParams({ from, to, sort });
+    const params = new URLSearchParams(next);
+    if (page === 1 && params.toString() === current.toString()) {
+      refetch();
+    } else {
+      setSearchParams(params);
+    }
+  }
 
   function renderList() {
     if (error) {
@@ -57,6 +69,11 @@ export default function AdminReviewsPage() {
   return (
     <>
       <Heading mb="6">Guest reviews</Heading>
+      <AdminReviewFilterForm
+        key={`${from}|${to}|${sort}`}
+        initialFilters={{ from, to, sort }}
+        onApply={applyFilters}
+      />
       {renderList()}
     </>
   );
