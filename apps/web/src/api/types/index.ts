@@ -64,6 +64,14 @@ export type AdminBooking = {
   guestEmail: string;
 };
 
+export type AdminBookingDetail = AdminBooking & {
+  cancelledAt: string | null;
+  createdAt: string;
+  nights: number;
+  dinners: string[];
+  review: Review | null;
+};
+
 export type AdminBookingList = {
   items: AdminBooking[];
   total: number;

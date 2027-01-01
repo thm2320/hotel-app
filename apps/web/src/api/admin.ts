@@ -1,5 +1,6 @@
 import { ApiError, request } from './request.ts';
 import type {
+  AdminBookingDetail,
   AdminBookingFilters,
   AdminBookingList,
   AdminUser,
@@ -42,4 +43,10 @@ export function getAdminBookings(
   if (roomId) params.set('roomIds', roomId);
   if (status !== 'all') params.set('status', status);
   return adminRequest<AdminBookingList>(`/admin/bookings?${params}`);
+}
+
+export function getAdminBooking(id: string): Promise<AdminBookingDetail> {
+  return adminRequest<AdminBookingDetail>(
+    `/admin/bookings/${encodeURIComponent(id)}`,
+  );
 }
