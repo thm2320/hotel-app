@@ -1,11 +1,5 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
-  "globalDependencies": [".env"],
-  "globalPassThroughEnv": [
-    "DATABASE_URL",
-    "SESSION_SECRET",
-    "API_PORT"
-  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
