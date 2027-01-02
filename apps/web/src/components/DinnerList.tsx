@@ -171,7 +171,6 @@ export default function DinnerList({ booking, onChange }: DinnerListProps) {
         {shownDinnerDates.map((date) => {
           const isLocked = isDinnerLocked(date);
           const isToday = date === today;
-          const palette = isToday ? (isLocked ? 'orange' : 'blue') : undefined;
           const badgeLabel =
             date < today
               ? 'Past'
@@ -183,31 +182,23 @@ export default function DinnerList({ booking, onChange }: DinnerListProps) {
           return (
             <Checkbox.Root
               key={date}
-              colorPalette={palette}
               w="full"
               gap="3"
               px="3"
               py="2"
               borderRadius="md"
-              bg={isToday ? 'colorPalette.subtle' : undefined}
-              borderWidth={isToday ? '1px' : undefined}
-              borderColor={isToday ? 'colorPalette.muted' : undefined}
-              _hover={{ bg: isToday ? 'colorPalette.muted' : 'bg.muted' }}
+              _hover={{ bg: 'bg.muted' }}
               checked={draft.includes(date)}
               onCheckedChange={({ checked }) => toggle(date, checked === true)}
               disabled={isLocked || isSaving}
             >
               <Checkbox.HiddenInput />
               <HStack gap="2">
-                <Checkbox.Label
-                  color={isLocked && !isToday ? 'fg.muted' : undefined}
-                >
+                <Checkbox.Label color={isLocked ? 'fg.muted' : undefined}>
                   {formatDateWithWeekday(date)}
                 </Checkbox.Label>
                 {badgeLabel && (
-                  <Badge colorPalette={isToday ? undefined : 'gray'}>
-                    {badgeLabel}
-                  </Badge>
+                  <Badge colorPalette="gray">{badgeLabel}</Badge>
                 )}
               </HStack>
               <Box
