@@ -161,7 +161,7 @@ export class BookingService {
     const nowTime = getHotelTime();
     if (
       Object.keys(dinnerDates).some((date) =>
-        this.isDinnerBeforeCutoff(date, today, nowTime),
+      this.isDinnerBeforeCutoff(date, today, nowTime),
       )
     ) {
       throw new ConflictException(
@@ -207,7 +207,7 @@ export class BookingService {
     );
     for (const d of Object.keys(dinnerDates)) {
       if (d < booking.checkIn || d >= booking.checkOut) {
-        return `Only dinners between from ${booking.checkIn} (check-in day) to ${lastDinnerNight} (the day before check-out) can be updated`;
+        return `Only dinners between ${booking.checkIn} (check-in day) and ${lastDinnerNight} (the day before check-out) can be updated`;
       }
     }
     return null;
